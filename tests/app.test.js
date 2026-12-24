@@ -5,6 +5,18 @@ vi.mock('@supabase/supabase-js')
 
 import { createClient } from '@supabase/supabase-js'
 
+// DOM mocks for Node test environment (no jsdom)
+globalThis.document = {
+  getElementById: vi.fn(() => null),
+  querySelector: vi.fn(() => null),
+  createElement: vi.fn(() => ({})),
+  body: { innerHTML: '' }
+}
+Object.defineProperty(globalThis, 'navigator', {
+  value: { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } },
+  writable: true
+})
+
 // localStorage mock for Node test environment
 const localStorageStore = {}
 globalThis.localStorage = {
@@ -166,5 +178,48 @@ describe('loadClips', () => {
 
     expect(result).toEqual([])
     expect(mockFrom).not.toHaveBeenCalled()
+  })
+})
+
+describe('UI', () => {
+  describe('escapeHtml', () => {
+    it('escapes HTML special characters', async () => {
+      const { escapeHtml } = await import('./app.js')
+      expect(escapeHtml('<script>alert("xss")</script>')).toBe(
+        '&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;'
+      )
+    })
+  })
+
+  describe('escapeHtmlAttr', () => {
+    it('escapes double quotes for HTML attributes', async () => {
+      const { escapeHtmlAttr } = await import('./app.js')
+      expect(escapeHtmlAttr('hello "world"')).toBe('hello &quot;world&quot;')
+    })
+  })
+
+  describe('copy button', () => {
+    beforeEach(() => {
+      const clipList = {
+        addEventListener: vi.fn(),
+        innerHTML: ''
+      }
+      globalThis.document.getElementById.mockReturnValue(clipList)
+      globalThis.navigator.clipboard.writeText.mockClear()
+    })
+
+    it('calls navigator.clipboard.writeText on copy button click', async () => {
+      vi.resetModules()
+      const { setupCopyButtons } = await import('./app.js')
+
+      const clipList = globalThis.document.getElementById('clip-list')
+      setupCopyButtons(clipList)
+
+      const clickHandler = clipList.addEventListener.mock.calls[0][1]
+      const button = { dataset: { copy: 'hello world' } }
+      clickHandler({ target: { closest: () => button } })
+
+      expect(globalThis.navigator.clipboard.writeText).toHaveBeenCalledWith('hello world')
+    })
   })
 })
