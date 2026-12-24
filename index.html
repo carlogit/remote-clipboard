@@ -20,11 +20,13 @@
       <label>Access code (12+ chars): <input type="text" id="code-input" placeholder="Create a code..."></label>
       <button id="create-code">Create Code</button>
     </div>
-    <form id="paste-form">
-      <textarea id="clip-input" placeholder="Paste text or URL here..."></textarea>
-      <button type="submit">Save</button>
-    </form>
-    <ul id="clip-list"></ul>
+    <div id="main-section" style="display: none;">
+      <form id="paste-form">
+        <textarea id="clip-input" placeholder="Paste text or URL here..."></textarea>
+        <button type="submit">Save</button>
+      </form>
+      <ul id="clip-list"></ul>
+    </div>
   </div>
   <script type="module" src="./supabase.js"></script>
   <script type="module" src="./app.js"></script>

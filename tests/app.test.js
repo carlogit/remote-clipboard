@@ -187,7 +187,8 @@ describe('UI', () => {
       const clipList = {
         addEventListener: vi.fn(),
         innerHTML: '',
-        querySelector: vi.fn(() => null)
+        querySelector: vi.fn(() => null),
+        style: {}
       }
       globalThis.document.getElementById.mockReturnValue(clipList)
       globalThis.navigator.clipboard.writeText.mockClear()
@@ -206,7 +207,8 @@ describe('UI', () => {
       const clipList = {
         addEventListener: vi.fn(),
         innerHTML: '',
-        querySelector: vi.fn(() => null)
+        querySelector: vi.fn(() => null),
+        style: {}
       }
       setupCopyButtons(clipList)
 

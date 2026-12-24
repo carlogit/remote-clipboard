@@ -107,28 +107,39 @@ export function setupPasteForm(formElement = null) {
 }
 
 export function init() {
-  const savedHandle = localStorage.getItem('clipboard_handle')
-  const handleInput = document.getElementById('handle-input')
-  if (savedHandle && handleInput) {
-    handleInput.value = savedHandle
+  const codeSection = document.getElementById('code-section')
+  const mainSection = document.getElementById('main-section')
+
+  if (!codeSection || !mainSection) return
+
+  const savedCode = getCode()
+
+  if (savedCode) {
+    codeSection.style.display = 'none'
+    mainSection.style.display = 'block'
+    renderClips()
+  } else {
+    codeSection.style.display = 'block'
+    mainSection.style.display = 'none'
   }
 
-  const saveHandleBtn = document.getElementById('save-handle')
-  if (saveHandleBtn) {
-    saveHandleBtn.addEventListener('click', () => {
-      const input = document.getElementById('handle-input')
-      if (isValidHandle(input.value)) {
-        localStorage.setItem('clipboard_handle', input.value.trim())
+  const createCodeBtn = document.getElementById('create-code')
+  if (createCodeBtn) {
+    createCodeBtn.addEventListener('click', () => {
+      const input = document.getElementById('code-input')
+      if (isValidCode(input.value)) {
+        saveCode(input.value)
+        codeSection.style.display = 'none'
+        mainSection.style.display = 'block'
         renderClips()
       } else {
-        alert('Please enter a valid handle')
+        alert('Please enter an access code of at least 12 characters')
       }
     })
   }
 
   setupPasteForm()
   setupCopyButtons()
-  renderClips()
 }
 
 if (typeof document !== 'undefined') {

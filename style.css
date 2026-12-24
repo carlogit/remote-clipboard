@@ -97,6 +97,14 @@ h1 {
   margin: 0;
 }
 
+#main-section {
+  margin-bottom: 20px;
+}
+
+#main-section[style*="display: none"] {
+  display: none;
+}
+
 #clip-list li {
   padding: 12px;
   border-bottom: 1px solid #eee;
