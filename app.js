@@ -106,7 +106,9 @@ export function setupPasteForm(formElement = null) {
   const form = formElement ?? document.getElementById('paste-form')
   if (!form) return
 
-  const input = document.getElementById('clip-input')
+  const input = form.querySelector('#clip-input')
+  if (!input) return
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
     try {
@@ -142,4 +144,8 @@ export function init() {
   setupPasteForm()
   setupCopyButtons()
   renderClips()
+}
+
+if (typeof document !== 'undefined') {
+  init()
 }
