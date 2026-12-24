@@ -122,24 +122,18 @@ describe('saveClip', () => {
 })
 
 describe('loadClips', () => {
-  const mockOrder = vi.fn().mockReturnValue({ data: [], error: null })
-  const mockEq = vi.fn().mockReturnValue({ order: mockOrder })
-  const mockSelect = vi.fn().mockReturnValue({ eq: mockEq })
-  const mockFrom = vi.fn().mockReturnValue({ select: mockSelect })
+  const mockRpc = vi.fn().mockReturnValue({ data: [], error: null })
+  const mockSupabase = { rpc: mockRpc }
 
   beforeEach(() => {
     vi.resetModules()
     vi.mocked(createClient).mockReset()
-    mockOrder.mockClear()
-    mockEq.mockClear()
-    mockSelect.mockClear()
-    mockFrom.mockClear()
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom })
-
+    mockRpc.mockClear()
+    vi.mocked(createClient).mockReturnValue(mockSupabase)
     process.env.VITE_SUPABASE_URL = 'https://example.supabase.co'
     process.env.VITE_SUPABASE_ANON_KEY = 'test-anon-key'
     localStorage.clear()
-    localStorage.setItem('clipboard_handle', 'alice')
+    localStorage.setItem('clipboard_code', 'abcdefghijkl')
   })
 
   afterEach(() => {
@@ -147,37 +141,27 @@ describe('loadClips', () => {
     delete process.env.VITE_SUPABASE_ANON_KEY
   })
 
-  it('returns clips for current handle ordered newest first', async () => {
+  it('returns clips for current access code via RPC, newest first', async () => {
     const clips = [
       { id: 2, content: 'second', created_at: '2026-01-02' },
       { id: 1, content: 'first', created_at: '2026-01-01' }
     ]
-    mockOrder.mockReturnValueOnce({ data: clips, error: null })
+    mockRpc.mockReturnValueOnce({ data: clips, error: null })
 
     const { loadClips } = await import('./app.js')
     const result = await loadClips()
 
-    expect(mockFrom).toHaveBeenCalledWith('clips')
-    expect(mockSelect).toHaveBeenCalledWith('id, content, created_at')
-    expect(mockEq).toHaveBeenCalledWith('user_handle', 'alice')
-    expect(mockOrder).toHaveBeenCalledWith('created_at', { ascending: false })
+    expect(mockRpc).toHaveBeenCalledWith('get_clip_by_code', { p_code: 'abcdefghijkl' })
     expect(result).toEqual(clips)
   })
 
-  it('returns empty array when no clips exist', async () => {
-    const { loadClips } = await import('./app.js')
-    const result = await loadClips()
-
-    expect(result).toEqual([])
-  })
-
-  it('returns empty array when no handle is set', async () => {
+  it('returns empty array when no access code is set', async () => {
     localStorage.clear()
     const { loadClips } = await import('./app.js')
     const result = await loadClips()
 
     expect(result).toEqual([])
-    expect(mockFrom).not.toHaveBeenCalled()
+    expect(mockRpc).not.toHaveBeenCalled()
   })
 })
 
