@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { isValidHandle } from './app.js'
 
 const mockCreateClient = vi.fn()
 
@@ -32,5 +33,19 @@ describe('supabase client', () => {
       'https://example.supabase.co',
       'test-anon-key'
     )
+  })
+})
+
+describe('handle validation', () => {
+  it('rejects empty handle', () => {
+    expect(isValidHandle('')).toBe(false)
+  })
+
+  it('rejects whitespace-only handle', () => {
+    expect(isValidHandle('   ')).toBe(false)
+  })
+
+  it('accepts non-empty handle', () => {
+    expect(isValidHandle('alice')).toBe(true)
   })
 })
