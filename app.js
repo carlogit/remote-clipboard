@@ -19,39 +19,20 @@ export async function saveClip(content) {
     throw new Error('Clip content cannot be empty')
   }
 
-  const handle = localStorage.getItem('clipboard_handle')
-  if (!handle) {
-    throw new Error('No handle set')
+  const code = getCode()
+  if (!code) {
+    throw new Error('No code set')
   }
 
   const { data, error } = await supabase.from('clips').insert([
-    { user_handle: handle, content: content.trim() },
+    { access_code: code, content: content.trim() },
   ])
 
   if (error) throw error
 
-  await enforceClipCap(handle)
+  await supabase.rpc('enforce_clip_cap', { p_code: code })
 
   return { data, error }
-}
-
-async function enforceClipCap(handle) {
-  const { data: clips, error } = await supabase
-    .from('clips')
-    .select('id, created_at')
-    .eq('user_handle', handle)
-    .order('created_at', { ascending: false })
-
-  if (error) throw error
-
-  if (clips.length > MAX_CLIPS) {
-    const toDelete = clips.slice(MAX_CLIPS).map((c) => c.id)
-    const { error: delError } = await supabase
-      .from('clips')
-      .delete()
-      .in('id', toDelete)
-    if (delError) throw delError
-  }
 }
 
 export async function loadClips() {

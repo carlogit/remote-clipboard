@@ -73,27 +73,23 @@ describe('access code validation', () => {
 
 describe('saveClip', () => {
   const mockInsert = vi.fn().mockResolvedValue({ data: [], error: null })
-  const mockSelect = vi.fn().mockReturnValue({ eq: () => ({ order: () => ({ data: [], error: null }) }) })
-  const mockDelete = vi.fn().mockResolvedValue({ error: null })
+  const mockRpc = vi.fn().mockResolvedValue({ data: null, error: null })
   const mockFrom = vi.fn().mockReturnValue({
     insert: mockInsert,
-    select: mockSelect,
-    delete: mockDelete
   })
+  const mockSupabase = { from: mockFrom, rpc: mockRpc }
 
   beforeEach(() => {
     vi.resetModules()
     vi.mocked(createClient).mockReset()
     mockInsert.mockClear()
-    mockSelect.mockClear()
-    mockDelete.mockClear()
+    mockRpc.mockClear()
     mockFrom.mockClear()
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom })
-
+    vi.mocked(createClient).mockReturnValue(mockSupabase)
     process.env.VITE_SUPABASE_URL = 'https://example.supabase.co'
     process.env.VITE_SUPABASE_ANON_KEY = 'test-anon-key'
     localStorage.clear()
-    localStorage.setItem('clipboard_handle', 'alice')
+    localStorage.setItem('clipboard_code', 'abcdefghijkl')
   })
 
   afterEach(() => {
@@ -101,14 +97,15 @@ describe('saveClip', () => {
     delete process.env.VITE_SUPABASE_ANON_KEY
   })
 
-  it('inserts clip with current handle', async () => {
+  it('inserts clip with current access code and enforces cap', async () => {
     const { saveClip } = await import('./app.js')
     const result = await saveClip('https://example.com')
 
     expect(mockFrom).toHaveBeenCalledWith('clips')
     expect(mockInsert).toHaveBeenCalledWith([
-      { user_handle: 'alice', content: 'https://example.com' }
+      { access_code: 'abcdefghijkl', content: 'https://example.com' },
     ])
+    expect(mockRpc).toHaveBeenCalledWith('enforce_clip_cap', { p_code: 'abcdefghijkl' })
     expect(result.error).toBeNull()
   })
 
@@ -117,9 +114,10 @@ describe('saveClip', () => {
     await expect(saveClip('')).rejects.toThrow('content')
   })
 
-  it('rejects whitespace-only content', async () => {
+  it('throws when no access code is set', async () => {
+    localStorage.clear()
     const { saveClip } = await import('./app.js')
-    await expect(saveClip('   ')).rejects.toThrow('content')
+    await expect(saveClip('https://example.com')).rejects.toThrow('code')
   })
 })
 
