@@ -115,6 +115,11 @@ describe('saveClip', () => {
     await expect(saveClip('')).rejects.toThrow('content')
   })
 
+  it('rejects whitespace-only content', async () => {
+    const { saveClip } = await import('./app.js')
+    await expect(saveClip('   ')).rejects.toThrow('content')
+  })
+
   it('throws when no access code is set', async () => {
     localStorage.clear()
     const { saveClip } = await import('./app.js')
