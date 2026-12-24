@@ -263,11 +263,21 @@ describe('UI', () => {
   })
 })
 
-describe('handle persistence', () => {
-  it('restores handle from localStorage on load', () => {
-    localStorage.setItem('clipboard_handle', 'persisted-user')
-    const handle = localStorage.getItem('clipboard_handle')
-    expect(handle).toBe('persisted-user')
+describe('code persistence', () => {
+  beforeEach(() => {
+    vi.resetModules()
+    localStorage.clear()
+  })
+
+  it('saves and restores access code via saveCode/getCode', async () => {
+    const { saveCode, getCode } = await import('./app.js')
+    saveCode('abcdefghijklmnop')
+    expect(getCode()).toBe('abcdefghijklmnop')
+  })
+
+  it('returns null when no access code is set', async () => {
+    const { getCode } = await import('./app.js')
+    expect(getCode()).toBeNull()
   })
 })
 
