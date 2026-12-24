@@ -1,7 +1,15 @@
 import { supabase } from './supabase.js'
 
-export function isValidHandle(handle) {
-  return typeof handle === 'string' && handle.trim().length > 0
+export function isValidCode(code) {
+  return typeof code === 'string' && code.trim().length >= 12
+}
+
+export function saveCode(code) {
+  localStorage.setItem('clipboard_code', code.trim())
+}
+
+export function getCode() {
+  return localStorage.getItem('clipboard_code')
 }
 
 const MAX_CLIPS = 50

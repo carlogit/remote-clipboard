@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { isValidHandle } from './app.js'
+import { isValidCode } from './app.js'
 
 vi.mock('@supabase/supabase-js')
 
@@ -49,19 +49,27 @@ describe('supabase client', () => {
   })
 })
 
-describe('handle validation', () => {
-  it('rejects empty handle', () => {
-    expect(isValidHandle('')).toBe(false)
-  })
+describe('access code validation', () => {
+  it('rejects empty code', () => {
+    expect(isValidCode('')).toBe(false)
+  });
 
-  it('rejects whitespace-only handle', () => {
-    expect(isValidHandle('   ')).toBe(false)
-  })
+  it('rejects whitespace-only code', () => {
+    expect(isValidCode('   ')).toBe(false)
+  });
 
-  it('accepts non-empty handle', () => {
-    expect(isValidHandle('alice')).toBe(true)
+  it('rejects code shorter than 12 characters', () => {
+    expect(isValidCode('abcdefg')).toBe(false)
+  });
+
+  it('accepts code of exactly 12 characters', () => {
+    expect(isValidCode('abcdefghijkl')).toBe(true)
+  });
+
+  it('accepts code longer than 12 characters', () => {
+    expect(isValidCode('abcdefghijklmnop')).toBe(true)
   })
-})
+});
 
 describe('saveClip', () => {
   const mockInsert = vi.fn().mockResolvedValue({ data: [], error: null })
