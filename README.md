@@ -1,17 +1,19 @@
 # Web Clipboard
 
-A personal web clipboard — copy text on one device, open the app on another machine/browser, enter your handle, retrieve your clips. Keeps the most recent 50 items per handle. Built with Supabase (PostgreSQL + Row Level Security) and hosted on GitHub Pages. No backend server, no passwords.
+A personal web clipboard — copy text on one device, open the app on another machine/browser, create an access code, retrieve your clips. Keeps the most recent 50 items per access code. Built with Supabase (PostgreSQL + Row Level Security) and hosted on GitHub Pages. No backend server, no passwords.
 
 ## How it works
 
-1. Enter a handle (e.g., your name or a nickname) — it's saved in your browser's localStorage
+1. Create an access code (12+ characters) — it's saved in your browser's localStorage
 2. Paste text or a URL and click Save
-3. Open the same URL on any other device/browser, enter the same handle, and your clips appear
+3. Open the same URL on any other device/browser, enter the same access code, and your clips appear
 4. Click Copy on any clip to copy it to your clipboard
 
 ## Security
 
-There is **no login and no password**. Your clips are isolated by handle using Supabase Row Level Security, but if someone knows or guesses your handle, they can read and write your clips. Treat your handle like a semi-public room name — pick something hard to guess. Do not store passwords, credit cards, or private keys.
+There is **no login and no password**. Your clips are isolated by access code using Supabase Row Level Security, but if someone knows or guesses your access code, they can read and write your clips. Treat your access code like a semi-public room name — pick something hard to guess. Do not store passwords, credit cards, or private keys.
+
+There is no way to list all access codes or dump all clips — reads are only possible through a database function that returns clips for one exact code.
 
 ## Deployment (GitHub Pages)
 
@@ -22,21 +24,50 @@ There is **no login and no password**. Your clips are isolated by handle using S
 ## Supabase setup
 
 1. Create a free project at [supabase.com](https://supabase.com)
-2. In the SQL Editor, run:
+2. In the SQL Editor, run the migration from `docs/superpowers/migrations/2026-12-24-access-code.sql`:
 
 ```sql
-create table clips (
-  id bigint primary key generated always as identity,
-  user_handle text not null,
-  content text not null,
-  created_at timestamptz default now()
-);
+-- Rename the isolation column
+alter table public.clips rename column user_handle to access_code;
 
-alter table clips enable row level security;
+-- Enable RLS
+alter table public.clips enable row level security;
 
-create policy "clips are handle-scoped"
-  on clips for all
-  using (true);
+-- Allow unauthenticated inserts
+create policy "Anyone can insert"
+on public.clips for insert
+to anon
+with check (true);
+
+-- Read function — the only read path
+create or replace function public.get_clip_by_code(p_code text)
+returns setof public.clips
+language sql
+security definer
+set search_path = public
+as $$
+  select *
+  from public.clips
+  where access_code = p_code
+    and length(p_code) >= 12;
+$$;
+
+-- Cap enforcement function — drops oldest clips when a code exceeds 50
+create or replace function public.enforce_clip_cap(p_code text)
+returns void
+language sql
+security definer
+set search_path = public
+as $$
+  delete from public.clips
+  where access_code = p_code
+    and id in (
+      select id from public.clips
+      where access_code = p_code
+      order by created_at asc
+      offset 50
+    );
+$$;
 ```
 
 3. Copy your project URL and anon key from Settings → API
