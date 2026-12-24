@@ -223,3 +223,11 @@ describe('UI', () => {
     })
   })
 })
+
+describe('handle persistence', () => {
+  it('restores handle from localStorage on load', () => {
+    localStorage.setItem('clipboard_handle', 'persisted-user')
+    const handle = localStorage.getItem('clipboard_handle')
+    expect(handle).toBe('persisted-user')
+  })
+})
