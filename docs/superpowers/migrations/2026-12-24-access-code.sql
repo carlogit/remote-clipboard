@@ -20,7 +20,8 @@ as $$
   select *
   from public.clips
   where access_code = p_code
-    and length(p_code) >= 12;
+    and length(p_code) >= 12
+  order by created_at desc;
 $$;
 
 -- Cap enforcement function — drops oldest clips when a code exceeds 50
@@ -35,7 +36,7 @@ as $$
     and id in (
       select id from public.clips
       where access_code = p_code
-      order by created_at asc
+      order by created_at desc
       offset 50
     );
 $$;

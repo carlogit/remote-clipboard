@@ -20,8 +20,8 @@ export async function saveClip(content) {
   }
 
   const code = getCode()
-  if (!code) {
-    throw new Error('No code set')
+  if (!code || !isValidCode(code)) {
+    throw new Error('No valid code set')
   }
 
   const { data, error } = await supabase.from('clips').insert([
@@ -62,7 +62,13 @@ export async function renderClips(listElement = null) {
   const list = listElement ?? document.getElementById('clip-list')
   if (!list) return
 
-  const clips = await loadClips()
+  let clips
+  try {
+    clips = await loadClips()
+  } catch (err) {
+    alert(err.message)
+    return
+  }
   list.innerHTML = clips
     .map(
       (c) => `

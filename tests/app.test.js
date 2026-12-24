@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import fs from 'fs'
 import { isValidCode } from './app.js'
 
 vi.mock('@supabase/supabase-js')
@@ -119,6 +120,13 @@ describe('saveClip', () => {
     const { saveClip } = await import('./app.js')
     await expect(saveClip('https://example.com')).rejects.toThrow('code')
   })
+
+  it('rejects invalid (short) stored access code before inserting', async () => {
+    localStorage.clear()
+    localStorage.setItem('clipboard_code', 'short')
+    const { saveClip } = await import('./app.js')
+    await expect(saveClip('https://example.com')).rejects.toThrow('code')
+  })
 })
 
 describe('loadClips', () => {
@@ -162,6 +170,39 @@ describe('loadClips', () => {
 
     expect(result).toEqual([])
     expect(mockRpc).not.toHaveBeenCalled()
+  })
+})
+
+describe('renderClips error handling', () => {
+  const mockRpc = vi.fn().mockRejectedValue(new Error('rpc failed'))
+  const mockSupabase = { rpc: mockRpc }
+
+  beforeEach(() => {
+    vi.resetModules()
+    vi.mocked(createClient).mockReset()
+    mockRpc.mockClear()
+    mockRpc.mockRejectedValue(new Error('rpc failed'))
+    vi.mocked(createClient).mockReturnValue(mockSupabase)
+    process.env.VITE_SUPABASE_URL = 'https://example.supabase.co'
+    process.env.VITE_SUPABASE_ANON_KEY = 'test-anon-key'
+    localStorage.clear()
+    localStorage.setItem('clipboard_code', 'abcdefghijkl')
+  })
+
+  afterEach(() => {
+    delete process.env.VITE_SUPABASE_URL
+    delete process.env.VITE_SUPABASE_ANON_KEY
+  })
+
+  it('shows alert when loadClips fails instead of crashing', async () => {
+    const alertSpy = vi.fn()
+    globalThis.alert = alertSpy
+
+    const { renderClips } = await import('./app.js')
+    const fakeList = { innerHTML: '' }
+    await renderClips(fakeList)
+
+    expect(alertSpy).toHaveBeenCalledWith('rpc failed')
   })
 })
 
@@ -227,5 +268,20 @@ describe('handle persistence', () => {
     localStorage.setItem('clipboard_handle', 'persisted-user')
     const handle = localStorage.getItem('clipboard_handle')
     expect(handle).toBe('persisted-user')
+  })
+})
+
+describe('migration content', () => {
+  const sql = fs.readFileSync(
+    'docs/superpowers/migrations/2026-12-24-access-code.sql',
+    'utf8'
+  )
+
+  it('enforce_clip_cap drops newest-first (keeps oldest beyond cap)', () => {
+    expect(sql).toContain('order by created_at desc')
+  })
+
+  it('get_clip_by_code returns rows ordered newest first', () => {
+    expect(sql).toMatch(/get_clip_by_code[\s\S]*?order by created_at desc/)
   })
 })
