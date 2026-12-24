@@ -45,3 +45,17 @@ async function enforceClipCap(handle) {
     if (delError) throw delError
   }
 }
+
+export async function loadClips() {
+  const handle = localStorage.getItem('clipboard_handle')
+  if (!handle) return []
+
+  const { data, error } = await supabase
+    .from('clips')
+    .select('id, content, created_at')
+    .eq('user_handle', handle)
+    .order('created_at', { ascending: false })
+
+  if (error) throw error
+  return data ?? []
+}
