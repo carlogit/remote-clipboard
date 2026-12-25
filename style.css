@@ -120,7 +120,8 @@ h1 {
 }
 
 #create-code,
-#retrieve-code {
+#retrieve-code,
+#copy-all-code {
   padding: 7px 20px;
   font-size: 14px;
   background-color: #28a745;
@@ -131,7 +132,8 @@ h1 {
 }
 
 #create-code:hover,
-#retrieve-code:hover {
+#retrieve-code:hover,
+#copy-all-code:hover {
   background-color: #1e7e34;
 }
 
@@ -152,6 +154,16 @@ h1 {
 }
 
 #retrieve-code.disabled:hover {
+  background-color: #ccc;
+}
+
+#copy-all-code.disabled {
+  background-color: #ccc;
+  color: #999;
+  cursor: not-allowed;
+}
+
+#copy-all-code.disabled:hover {
   background-color: #ccc;
 }
 

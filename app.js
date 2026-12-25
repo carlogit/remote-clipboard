@@ -136,6 +136,30 @@ export function setupCopyButtons(listElement = null) {
   })
 }
 
+export function setupCopyAllButton(listElement = null) {
+  const list = listElement ?? document.getElementById('clip-list')
+  if (!list) return
+
+  list.addEventListener('click', async (e) => {
+    const button = e.target.closest('button[data-copy-all]')
+    if (!button) return
+
+    try {
+      const clips = await loadClips()
+      if (!clips || clips.length === 0) {
+        showToast('No clips to copy')
+        return
+      }
+
+      const allContent = clips.map((c) => c.content).join('\n')
+      await navigator.clipboard.writeText(allContent)
+      showToast(`Copied ${clips.length} clip${clips.length !== 1 ? 's' : ''}`)
+    } catch (err) {
+      showToast(getErrorMessage(err))
+    }
+  })
+}
+
 export function setupPasteForm(formElement = null) {
   const form = formElement ?? document.getElementById('paste-form')
   if (!form) return
@@ -260,6 +284,7 @@ export function init() {
 
     setupPasteForm()
     setupCopyButtons()
+    setupCopyAllButton()
     switchTab('create')
     updateCreateButtonState()
     updateRetrieveButtonState()
