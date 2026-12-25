@@ -135,6 +135,16 @@ h1 {
   background-color: #1e7e34;
 }
 
+#create-code.disabled {
+  background-color: #ccc;
+  color: #999;
+  cursor: not-allowed;
+}
+
+#create-code.disabled:hover {
+  background-color: #ccc;
+}
+
 #clip-list {
   list-style: none;
   padding: 0;

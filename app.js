@@ -200,11 +200,31 @@ export function init() {
       retrieveBtn.addEventListener('click', handleRetrieveCode)
     }
 
+    const codeInput = document.getElementById('code-input')
+    if (codeInput) {
+      codeInput.addEventListener('input', updateCreateButtonState)
+    }
+
     setupPasteForm()
     setupCopyButtons()
     switchTab('create')
+    updateCreateButtonState()
   } catch (err) {
     alert(getErrorMessage(err))
+  }
+}
+
+export function updateCreateButtonState() {
+  const codeInput = document.getElementById('code-input')
+  const createBtn = document.getElementById('create-code')
+  if (!codeInput || !createBtn) return
+
+  if (isValidCode(codeInput.value)) {
+    createBtn.classList.remove('disabled')
+    createBtn.disabled = false
+  } else {
+    createBtn.classList.add('disabled')
+    createBtn.disabled = true
   }
 }
 

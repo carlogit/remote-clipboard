@@ -502,12 +502,22 @@ describe('create code flow', () => {
     const retrieveTab = { style: { display: 'none' }, classList: { add: vi.fn(), remove: vi.fn() } }
     const tabCreateBtn = { classList: { add: vi.fn(), remove: vi.fn() } }
     const tabRetrieveBtn = { classList: { add: vi.fn(), remove: vi.fn() } }
+    const createBtnClasses = new Set()
+    const createBtn = {
+      classList: {
+        add: (cls) => createBtnClasses.add(cls),
+        remove: (cls) => createBtnClasses.delete(cls),
+        contains: (cls) => createBtnClasses.has(cls),
+      },
+      disabled: false,
+    }
     globalThis.document.getElementById.mockImplementation((id) => {
       if (id === 'code-input') return codeInput
       if (id === 'create-tab') return createTab
       if (id === 'retrieve-tab') return retrieveTab
       if (id === 'tab-create') return tabCreateBtn
       if (id === 'tab-retrieve') return tabRetrieveBtn
+      if (id === 'create-code') return createBtn
       return null
     })
     localStorage.clear()
@@ -533,6 +543,28 @@ describe('create code flow', () => {
     expect(localStorage.getItem('clipboard_code')).toBeNull()
     expect(alertSpy).toHaveBeenCalledWith('Please enter an access code of at least 12 characters')
     expect(document.getElementById('retrieve-tab').style.display).toBe('none')
+  })
+
+  it('disables create button when input is shorter than 12 characters', async () => {
+    const codeInput = document.getElementById('code-input')
+    const createBtn = document.getElementById('create-code')
+    const { init, updateCreateButtonState } = await import('./app.js')
+    init()
+    codeInput.value = 'short'
+    updateCreateButtonState()
+    expect(createBtn.classList.contains('disabled')).toBe(true)
+    expect(createBtn.disabled).toBe(true)
+  })
+
+  it('enables create button when input is 12 or more characters', async () => {
+    const codeInput = document.getElementById('code-input')
+    const createBtn = document.getElementById('create-code')
+    const { init, updateCreateButtonState } = await import('./app.js')
+    init()
+    codeInput.value = 'abcdefghijklmnop'
+    updateCreateButtonState()
+    expect(createBtn.classList.contains('disabled')).toBe(false)
+    expect(createBtn.disabled).toBe(false)
   })
 })
 
