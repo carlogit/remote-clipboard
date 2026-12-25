@@ -466,19 +466,17 @@ describe('UI', () => {
 
       localStorage.setItem('clipboard_code', 'abcdefghijklmnop')
 
-      const clipList = {
+      const copyAllBtn = {
         addEventListener: vi.fn(),
-        innerHTML: '',
-        querySelector: vi.fn(() => null),
+        dataset: {},
         style: {}
       }
-      clipList.addEventListener.mockClear()
-      setupCopyAllButton(clipList)
+      copyAllBtn.addEventListener.mockClear()
+      setupCopyAllButton(copyAllBtn)
 
-      const clickCall = clipList.addEventListener.mock.calls.find(call => call[0] === 'click')
+      const clickCall = copyAllBtn.addEventListener.mock.calls.find(call => call[0] === 'click')
       const clickHandler = clickCall[1]
-      const button = { dataset: { copyAll: 'true' } }
-      await clickHandler({ target: { closest: () => button } })
+      await clickHandler({})
 
       expect(writeText).toHaveBeenCalledWith('first clip\nsecond clip')
     })
@@ -507,19 +505,17 @@ describe('UI', () => {
 
       localStorage.setItem('clipboard_code', 'abcdefghijklmnop')
 
-      const clipList = {
+      const copyAllBtn = {
         addEventListener: vi.fn(),
-        innerHTML: '',
-        querySelector: vi.fn(() => null),
+        dataset: {},
         style: {}
       }
-      clipList.addEventListener.mockClear()
-      setupCopyAllButton(clipList)
+      copyAllBtn.addEventListener.mockClear()
+      setupCopyAllButton(copyAllBtn)
 
-      const clickCall = clipList.addEventListener.mock.calls.find(call => call[0] === 'click')
+      const clickCall = copyAllBtn.addEventListener.mock.calls.find(call => call[0] === 'click')
       const clickHandler = clickCall[1]
-      const button = { dataset: { copyAll: 'true' } }
-      await clickHandler({ target: { closest: () => button } })
+      await clickHandler({})
 
       expect(writeText).toHaveBeenCalledWith('clip one\nclip two\nclip three')
     })
@@ -544,19 +540,17 @@ describe('UI', () => {
 
       localStorage.setItem('clipboard_code', 'abcdefghijklmnop')
 
-      const clipList = {
+      const copyAllBtn = {
         addEventListener: vi.fn(),
-        innerHTML: '',
-        querySelector: vi.fn(() => null),
+        dataset: {},
         style: {}
       }
-      clipList.addEventListener.mockClear()
-      setupCopyAllButton(clipList)
+      copyAllBtn.addEventListener.mockClear()
+      setupCopyAllButton(copyAllBtn)
 
-      const clickCall = clipList.addEventListener.mock.calls.find(call => call[0] === 'click')
+      const clickCall = copyAllBtn.addEventListener.mock.calls.find(call => call[0] === 'click')
       const clickHandler = clickCall[1]
-      const button = { dataset: { copyAll: 'true' } }
-      await clickHandler({ target: { closest: () => button } })
+      await clickHandler({})
 
       expect(writeText).not.toHaveBeenCalled()
     })

@@ -136,14 +136,11 @@ export function setupCopyButtons(listElement = null) {
   })
 }
 
-export function setupCopyAllButton(listElement = null) {
-  const list = listElement ?? document.getElementById('clip-list')
-  if (!list) return
+export function setupCopyAllButton(buttonElement = null) {
+  const button = buttonElement ?? document.getElementById('copy-all-code')
+  if (!button) return
 
-  list.addEventListener('click', async (e) => {
-    const button = e.target.closest('button[data-copy-all]')
-    if (!button) return
-
+  button.addEventListener('click', async (e) => {
     try {
       const clips = await loadClips()
       if (!clips || clips.length === 0) {
@@ -284,7 +281,10 @@ export function init() {
 
     setupPasteForm()
     setupCopyButtons()
-    setupCopyAllButton()
+    const copyAllBtn = document.getElementById('copy-all-code')
+    if (copyAllBtn) {
+      setupCopyAllButton(copyAllBtn)
+    }
     switchTab('create')
     updateCreateButtonState()
     updateRetrieveButtonState()
