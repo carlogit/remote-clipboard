@@ -67,7 +67,10 @@ export function getErrorMessage(err) {
 
 export async function renderClips(listElement = null) {
   const list = listElement ?? document.getElementById('clip-list')
-  if (!list) return
+  if (!list) {
+    alert('Clip list not found')
+    return
+  }
 
   let clips
   try {
@@ -161,37 +164,48 @@ export function handleCreateCode() {
 }
 
 export async function handleRetrieveCode() {
-  const input = document.getElementById('retrieve-code-input')
-  if (!input) return
-  if (isValidCode(input.value)) {
-    saveCode(input.value)
+  try {
+    const input = document.getElementById('retrieve-code-input')
+    if (!input) {
+      alert('Access code input not found')
+      return
+    }
+    if (isValidCode(input.value)) {
+      saveCode(input.value)
+    }
+    await renderClips()
+  } catch (err) {
+    alert(getErrorMessage(err))
   }
-  await renderClips()
 }
 
 export function init() {
-  const tabCreateBtn = document.getElementById('tab-create')
-  const tabRetrieveBtn = document.getElementById('tab-retrieve')
-  if (tabCreateBtn) {
-    tabCreateBtn.addEventListener('click', () => switchTab('create'))
-  }
-  if (tabRetrieveBtn) {
-    tabRetrieveBtn.addEventListener('click', () => switchTab('retrieve'))
-  }
+  try {
+    const tabCreateBtn = document.getElementById('tab-create')
+    const tabRetrieveBtn = document.getElementById('tab-retrieve')
+    if (tabCreateBtn) {
+      tabCreateBtn.addEventListener('click', () => switchTab('create'))
+    }
+    if (tabRetrieveBtn) {
+      tabRetrieveBtn.addEventListener('click', () => switchTab('retrieve'))
+    }
 
-  const createBtn = document.getElementById('create-code')
-  if (createBtn) {
-    createBtn.addEventListener('click', handleCreateCode)
-  }
+    const createBtn = document.getElementById('create-code')
+    if (createBtn) {
+      createBtn.addEventListener('click', handleCreateCode)
+    }
 
-  const retrieveBtn = document.getElementById('retrieve-code')
-  if (retrieveBtn) {
-    retrieveBtn.addEventListener('click', handleRetrieveCode)
-  }
+    const retrieveBtn = document.getElementById('retrieve-code')
+    if (retrieveBtn) {
+      retrieveBtn.addEventListener('click', handleRetrieveCode)
+    }
 
-  setupPasteForm()
-  setupCopyButtons()
-  switchTab('create')
+    setupPasteForm()
+    setupCopyButtons()
+    switchTab('create')
+  } catch (err) {
+    alert(getErrorMessage(err))
+  }
 }
 
 if (typeof document !== 'undefined') {

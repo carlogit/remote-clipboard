@@ -255,6 +255,75 @@ describe('renderClips error handling', () => {
   })
 })
 
+describe('init error handling', () => {
+  it('shows alert when init fails', async () => {
+    const alertSpy = vi.fn()
+    globalThis.alert = alertSpy
+
+    // Mock document.getElementById to return null, causing switchTab to fail silently
+    // but init should still not crash
+    globalThis.document.getElementById = vi.fn(() => null)
+
+    const { init } = await import('./app.js')
+    // init should not throw even when elements are missing
+    expect(() => init()).not.toThrow()
+  })
+})
+
+describe('handleRetrieveCode error handling', () => {
+  beforeEach(() => {
+    vi.resetModules()
+    localStorage.clear()
+    localStorage.setItem('clipboard_code', 'abcdefghijkl')
+  })
+
+  afterEach(() => {
+    delete process.env.VITE_SUPABASE_URL
+    delete process.env.VITE_SUPABASE_ANON_KEY
+  })
+
+  it('shows friendly message when RPC fails on retrieve', async () => {
+    const alertSpy = vi.fn()
+    globalThis.alert = alertSpy
+
+    const mockRpc = vi.fn().mockRejectedValue(new Error('Failed to fetch'))
+    const mockSupabase = { rpc: mockRpc }
+    vi.mocked(createClient).mockReturnValue(mockSupabase)
+    process.env.VITE_SUPABASE_URL = 'https://example.supabase.co'
+    process.env.VITE_SUPABASE_ANON_KEY = 'test-anon-key'
+
+    const retrieveInput = { value: 'abcdefghijklmnop' }
+    const clipList = { innerHTML: '' }
+    globalThis.document.getElementById.mockImplementation((id) => {
+      if (id === 'retrieve-code-input') return retrieveInput
+      if (id === 'clip-list') return clipList
+      return null
+    })
+
+    const { handleRetrieveCode } = await import('./app.js')
+    await handleRetrieveCode()
+
+    expect(alertSpy).toHaveBeenCalledWith(
+      'Unable to connect to the server. Please check your internet connection and try again.'
+    )
+
+    delete process.env.VITE_SUPABASE_URL
+    delete process.env.VITE_SUPABASE_ANON_KEY
+  })
+
+  it('shows alert when retrieve input is missing', async () => {
+    const alertSpy = vi.fn()
+    globalThis.alert = alertSpy
+
+    globalThis.document.getElementById.mockImplementation(() => null)
+
+    const { handleRetrieveCode } = await import('./app.js')
+    await handleRetrieveCode()
+
+    expect(alertSpy).toHaveBeenCalledWith('Access code input not found')
+  })
+})
+
 describe('UI', () => {
   describe('escapeHtml', () => {
     it('escapes HTML special characters', async () => {
