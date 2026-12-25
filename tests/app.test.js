@@ -593,6 +593,49 @@ describe('create code flow', () => {
   })
 })
 
+describe('retrieve button state', () => {
+  beforeEach(() => {
+    const retrieveInput = { value: '' }
+    const retrieveBtnClasses = new Set()
+    const retrieveBtn = {
+      classList: {
+        add: (cls) => retrieveBtnClasses.add(cls),
+        remove: (cls) => retrieveBtnClasses.delete(cls),
+        contains: (cls) => retrieveBtnClasses.has(cls),
+      },
+      disabled: false,
+    }
+    globalThis.document.getElementById.mockImplementation((id) => {
+      if (id === 'retrieve-code-input') return retrieveInput
+      if (id === 'retrieve-code') return retrieveBtn
+      return null
+    })
+    localStorage.clear()
+  })
+
+  it('disables retrieve button when input is shorter than 12 characters', async () => {
+    const retrieveInput = document.getElementById('retrieve-code-input')
+    const retrieveBtn = document.getElementById('retrieve-code')
+    const { init, updateRetrieveButtonState } = await import('./app.js')
+    init()
+    retrieveInput.value = 'short'
+    updateRetrieveButtonState()
+    expect(retrieveBtn.classList.contains('disabled')).toBe(true)
+    expect(retrieveBtn.disabled).toBe(true)
+  })
+
+  it('enables retrieve button when input is 12 or more characters', async () => {
+    const retrieveInput = document.getElementById('retrieve-code-input')
+    const retrieveBtn = document.getElementById('retrieve-code')
+    const { init, updateRetrieveButtonState } = await import('./app.js')
+    init()
+    retrieveInput.value = 'abcdefghijklmnop'
+    updateRetrieveButtonState()
+    expect(retrieveBtn.classList.contains('disabled')).toBe(false)
+    expect(retrieveBtn.disabled).toBe(false)
+  })
+})
+
 describe('retrieve code flow', () => {
   beforeEach(() => {
     const retrieveInput = { value: '' }

@@ -145,6 +145,16 @@ h1 {
   background-color: #ccc;
 }
 
+#retrieve-code.disabled {
+  background-color: #ccc;
+  color: #999;
+  cursor: not-allowed;
+}
+
+#retrieve-code.disabled:hover {
+  background-color: #ccc;
+}
+
 #clip-list {
   list-style: none;
   padding: 0;
