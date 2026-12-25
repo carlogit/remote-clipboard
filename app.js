@@ -214,6 +214,9 @@ export function switchTab(tabName, options = {}) {
       }
     }
   }
+
+  updateRetrieveButtonState()
+  updateCopyAllButtonState()
 }
 
 export function handleCreateCode() {
@@ -277,6 +280,7 @@ export function init() {
     const retrieveInput = document.getElementById('retrieve-code-input')
     if (retrieveInput) {
       retrieveInput.addEventListener('input', updateRetrieveButtonState)
+      retrieveInput.addEventListener('input', updateCopyAllButtonState)
     }
 
     setupPasteForm()
@@ -288,6 +292,7 @@ export function init() {
     switchTab('create')
     updateCreateButtonState()
     updateRetrieveButtonState()
+    updateCopyAllButtonState()
   } catch (err) {
     showToast(getErrorMessage(err))
   }
@@ -318,6 +323,20 @@ export function updateRetrieveButtonState() {
   } else {
     retrieveBtn.classList.add('disabled')
     retrieveBtn.disabled = true
+  }
+}
+
+export function updateCopyAllButtonState() {
+  const retrieveInput = document.getElementById('retrieve-code-input')
+  const copyAllBtn = document.getElementById('copy-all-code')
+  if (!retrieveInput || !copyAllBtn) return
+
+  if (isValidCode(retrieveInput.value)) {
+    copyAllBtn.classList.remove('disabled')
+    copyAllBtn.disabled = false
+  } else {
+    copyAllBtn.classList.add('disabled')
+    copyAllBtn.disabled = true
   }
 }
 

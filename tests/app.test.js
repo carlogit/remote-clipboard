@@ -827,6 +827,49 @@ describe('retrieve button state', () => {
   })
 })
 
+describe('copy all button state', () => {
+  beforeEach(() => {
+    const retrieveInput = { value: '' }
+    const copyAllBtnClasses = new Set()
+    const copyAllBtn = {
+      classList: {
+        add: (cls) => copyAllBtnClasses.add(cls),
+        remove: (cls) => copyAllBtnClasses.delete(cls),
+        contains: (cls) => copyAllBtnClasses.has(cls),
+      },
+      disabled: false,
+    }
+    globalThis.document.getElementById.mockImplementation((id) => {
+      if (id === 'retrieve-code-input') return retrieveInput
+      if (id === 'copy-all-code') return copyAllBtn
+      return null
+    })
+    localStorage.clear()
+  })
+
+  it('disables copy all button when input is shorter than 12 characters', async () => {
+    const retrieveInput = document.getElementById('retrieve-code-input')
+    const copyAllBtn = document.getElementById('copy-all-code')
+    const { init, updateCopyAllButtonState } = await import('./app.js')
+    init()
+    retrieveInput.value = 'short'
+    updateCopyAllButtonState()
+    expect(copyAllBtn.classList.contains('disabled')).toBe(true)
+    expect(copyAllBtn.disabled).toBe(true)
+  })
+
+  it('enables copy all button when input is 12 or more characters', async () => {
+    const retrieveInput = document.getElementById('retrieve-code-input')
+    const copyAllBtn = document.getElementById('copy-all-code')
+    const { init, updateCopyAllButtonState } = await import('./app.js')
+    init()
+    retrieveInput.value = 'abcdefghijklmnop'
+    updateCopyAllButtonState()
+    expect(copyAllBtn.classList.contains('disabled')).toBe(false)
+    expect(copyAllBtn.disabled).toBe(false)
+  })
+})
+
 describe('retrieve code flow', () => {
   beforeEach(() => {
     const retrieveInput = { value: '' }
