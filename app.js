@@ -34,8 +34,6 @@ export async function saveClip(content) {
 
   if (error) throw error
 
-  await supabase.rpc('enforce_clip_cap', { p_code: code })
-
   return { data, error }
 }
 

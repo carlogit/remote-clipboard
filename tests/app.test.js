@@ -137,7 +137,7 @@ describe('saveClip', () => {
     delete process.env.VITE_SUPABASE_ANON_KEY
   })
 
-  it('inserts clip with current access code and enforces cap', async () => {
+  it('inserts clip with current access code', async () => {
     const { saveClip } = await import('./app.js')
     const result = await saveClip('https://example.com')
 
@@ -145,7 +145,7 @@ describe('saveClip', () => {
     expect(mockInsert).toHaveBeenCalledWith([
       { access_code: 'abcdefghijkl', content: 'https://example.com' },
     ])
-    expect(mockRpc).toHaveBeenCalledWith('enforce_clip_cap', { p_code: 'abcdefghijkl' })
+    expect(mockRpc).not.toHaveBeenCalled()
     expect(result.error).toBeNull()
   })
 
