@@ -480,14 +480,15 @@ describe('UI', () => {
 
     it('copies all clip contents joined by newlines', async () => {
       vi.resetModules()
+      const mockRpc = vi.fn().mockResolvedValue({
+        data: [
+          { id: 1, content: 'first clip', created_at: '2026-01-01' },
+          { id: 2, content: 'second clip', created_at: '2026-01-02' }
+        ],
+        error: null
+      })
       vi.mocked(createClient).mockReturnValue({
-        rpc: vi.fn().mockResolvedValue({
-          data: [
-            { id: 1, content: 'first clip', created_at: '2026-01-01' },
-            { id: 2, content: 'second clip', created_at: '2026-01-02' }
-          ],
-          error: null
-        })
+        rpc: mockRpc
       })
 
       const { setupCopyAllButton } = await import('./app.js')
@@ -514,19 +515,23 @@ describe('UI', () => {
       await clickHandler({})
 
       expect(writeText).toHaveBeenCalledWith('first clip\nsecond clip')
+      expect(mockRpc).toHaveBeenCalledWith('delete_clips_by_code', { p_code: 'abcdefghijklmnop' })
+      // renderClips is called after delete, which calls loadClips → get_clip_by_code RPC
+      expect(mockRpc).toHaveBeenCalledWith('get_clip_by_code', { p_code: 'abcdefghijklmnop' })
     })
 
     it('shows toast with count when copying all clips', async () => {
       vi.resetModules()
+      const mockRpc = vi.fn().mockResolvedValue({
+        data: [
+          { id: 1, content: 'clip one', created_at: '2026-01-01' },
+          { id: 2, content: 'clip two', created_at: '2026-01-02' },
+          { id: 3, content: 'clip three', created_at: '2026-01-03' }
+        ],
+        error: null
+      })
       vi.mocked(createClient).mockReturnValue({
-        rpc: vi.fn().mockResolvedValue({
-          data: [
-            { id: 1, content: 'clip one', created_at: '2026-01-01' },
-            { id: 2, content: 'clip two', created_at: '2026-01-02' },
-            { id: 3, content: 'clip three', created_at: '2026-01-03' }
-          ],
-          error: null
-        })
+        rpc: mockRpc
       })
 
       const { setupCopyAllButton } = await import('./app.js')
@@ -553,15 +558,17 @@ describe('UI', () => {
       await clickHandler({})
 
       expect(writeText).toHaveBeenCalledWith('clip one\nclip two\nclip three')
+      expect(mockRpc).toHaveBeenCalledWith('delete_clips_by_code', { p_code: 'abcdefghijklmnop' })
     })
 
     it('shows toast when no clips to copy', async () => {
       vi.resetModules()
+      const mockRpc = vi.fn().mockResolvedValue({
+        data: [],
+        error: null
+      })
       vi.mocked(createClient).mockReturnValue({
-        rpc: vi.fn().mockResolvedValue({
-          data: [],
-          error: null
-        })
+        rpc: mockRpc
       })
 
       const { setupCopyAllButton } = await import('./app.js')
@@ -588,6 +595,7 @@ describe('UI', () => {
       await clickHandler({})
 
       expect(writeText).not.toHaveBeenCalled()
+      expect(mockRpc).not.toHaveBeenCalledWith('delete_clips_by_code', { p_code: 'abcdefghijklmnop' })
     })
   })
 })

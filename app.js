@@ -161,7 +161,13 @@ export function setupCopyAllButton(buttonElement = null) {
 
       const allContent = clips.map((c) => c.content).join('\n')
       await navigator.clipboard.writeText(allContent)
+
+      const code = getCode()
+      if (code) {
+        await supabase.rpc('delete_clips_by_code', { p_code: code })
+      }
       showToast(`Copied ${clips.length} clip${clips.length !== 1 ? 's' : ''}`)
+      await renderClips()
     } catch (err) {
       showToast(getErrorMessage(err))
     }
