@@ -426,6 +426,25 @@ describe('retrieve tab pre-fill', () => {
     expect(document.getElementById('retrieve-code-input').value).toBe('')
   })
 
+  it('switchTab("retrieve") without prefill clears the clip list', async () => {
+    const clipList = { innerHTML: 'old items' }
+    const createTab = { style: {}, classList: { add: vi.fn(), remove: vi.fn() } }
+    const retrieveTab = { style: {}, classList: { add: vi.fn(), remove: vi.fn() } }
+    const tabCreateBtn = { classList: { add: vi.fn(), remove: vi.fn() } }
+    const tabRetrieveBtn = { classList: { add: vi.fn(), remove: vi.fn() } }
+    globalThis.document.getElementById.mockImplementation((id) => {
+      if (id === 'clip-list') return clipList
+      if (id === 'create-tab') return createTab
+      if (id === 'retrieve-tab') return retrieveTab
+      if (id === 'tab-create') return tabCreateBtn
+      if (id === 'tab-retrieve') return tabRetrieveBtn
+      return null
+    })
+    const { switchTab } = await import('./app.js')
+    switchTab('retrieve')
+    expect(clipList.innerHTML).toBe('')
+  })
+
   it('switchTab("retrieve", { prefill: true }) pre-fills retrieve input from localStorage', async () => {
     const { switchTab } = await import('./app.js')
     switchTab('retrieve', { prefill: true })

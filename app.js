@@ -154,6 +154,10 @@ export function switchTab(tabName, options = {}) {
       if (retrieveInput) {
         retrieveInput.value = ''
       }
+      const clipList = document.getElementById('clip-list')
+      if (clipList) {
+        clipList.innerHTML = ''
+      }
     }
   }
 }
