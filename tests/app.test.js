@@ -462,7 +462,7 @@ describe('UI', () => {
       await clickHandler({ target: { closest: () => button } })
 
       expect(writeText).toHaveBeenCalledWith('hello world')
-      expect(mockRpc).toHaveBeenCalledWith('delete_clip_by_id', { p_code: '42' })
+      expect(mockRpc).toHaveBeenCalledWith('delete_clip_by_id', { p_id: '42' })
     })
   })
 

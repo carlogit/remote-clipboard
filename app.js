@@ -137,7 +137,7 @@ export function setupCopyButtons(listElement = null) {
 
       const clipId = button.dataset.id
       if (clipId) {
-        await supabase.rpc('delete_clip_by_id', { p_code: clipId })
+        await supabase.rpc('delete_clip_by_id', { p_id: clipId })
         showToast('Copied & deleted')
         await renderClips()
       }
