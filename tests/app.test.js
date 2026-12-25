@@ -48,6 +48,22 @@ describe('supabase client', () => {
 
     expect(vi.mocked(createClient)).toHaveBeenCalled()
   })
+
+  it('shows alert when Supabase is misconfigured', async () => {
+    vi.resetModules()
+    vi.mocked(createClient).mockImplementation(() => {
+      throw new Error('Invalid supabaseUrl: Must be a valid HTTP or HTTPS URL')
+    })
+
+    const alertSpy = vi.fn()
+    globalThis.alert = alertSpy
+
+    await import('./app.js')
+
+    expect(alertSpy).toHaveBeenCalledWith(
+      'Invalid supabaseUrl: Must be a valid HTTP or HTTPS URL'
+    )
+  })
 })
 
 describe('access code validation', () => {

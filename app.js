@@ -1,4 +1,4 @@
-import { supabase } from './supabase.js'
+import { supabase, supabaseError } from './supabase.js'
 
 export function isValidCode(code) {
   return typeof code === 'string' && code.trim().length >= 12
@@ -19,6 +19,10 @@ export async function saveClip(content) {
     throw new Error('Clip content cannot be empty')
   }
 
+  if (!supabase) {
+    throw new Error(supabaseError || 'Supabase is not configured correctly')
+  }
+
   const code = getCode()
   if (!code || !isValidCode(code)) {
     throw new Error('No valid code set')
@@ -36,6 +40,10 @@ export async function saveClip(content) {
 }
 
 export async function loadClips() {
+  if (!supabase) {
+    throw new Error(supabaseError || 'Supabase is not configured correctly')
+  }
+
   const code = getCode()
   if (!code) return []
 
@@ -191,6 +199,11 @@ export async function handleRetrieveCode() {
 
 export function init() {
   try {
+    if (supabaseError) {
+      alert(getErrorMessage(new Error(supabaseError)))
+      return
+    }
+
     const tabCreateBtn = document.getElementById('tab-create')
     const tabRetrieveBtn = document.getElementById('tab-retrieve')
     if (tabCreateBtn) {

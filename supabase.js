@@ -7,4 +7,14 @@ import { createClient } from '@supabase/supabase-js'
 const supabaseUrl = 'YOUR_SUPABASE_URL'
 const supabaseAnonKey = 'YOUR_SUPABASE_ANON_KEY'
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+let supabaseClient = null
+let supabaseInitError = null
+
+try {
+  supabaseClient = createClient(supabaseUrl, supabaseAnonKey)
+} catch (err) {
+  supabaseInitError = err.message || 'Invalid Supabase configuration'
+}
+
+export const supabase = supabaseClient
+export const supabaseError = supabaseInitError
