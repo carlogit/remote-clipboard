@@ -122,7 +122,7 @@ export function setupPasteForm(formElement = null) {
   })
 }
 
-export function switchTab(tabName) {
+export function switchTab(tabName, options = {}) {
   const createTab = document.getElementById('create-tab')
   const retrieveTab = document.getElementById('retrieve-tab')
   const tabCreateBtn = document.getElementById('tab-create')
@@ -145,9 +145,15 @@ export function switchTab(tabName) {
     tabCreateBtn.classList.remove('tab-active')
     tabRetrieveBtn.classList.add('tab-active')
     const retrieveInput = document.getElementById('retrieve-code-input')
-    const remembered = getCode()
-    if (retrieveInput && remembered) {
-      retrieveInput.value = remembered
+    if (options.prefill) {
+      const remembered = getCode()
+      if (retrieveInput && remembered) {
+        retrieveInput.value = remembered
+      }
+    } else {
+      if (retrieveInput) {
+        retrieveInput.value = ''
+      }
     }
   }
 }
@@ -159,7 +165,7 @@ export function handleCreateCode() {
     return
   }
   saveCode(input.value)
-  switchTab('retrieve')
+  switchTab('retrieve', { prefill: true })
   renderClips()
 }
 

@@ -420,9 +420,15 @@ describe('retrieve tab pre-fill', () => {
     })
   })
 
-  it('switchTab("retrieve") pre-fills retrieve input from localStorage', async () => {
+  it('switchTab("retrieve") without prefill clears the input', async () => {
     const { switchTab } = await import('./app.js')
     switchTab('retrieve')
+    expect(document.getElementById('retrieve-code-input').value).toBe('')
+  })
+
+  it('switchTab("retrieve", { prefill: true }) pre-fills retrieve input from localStorage', async () => {
+    const { switchTab } = await import('./app.js')
+    switchTab('retrieve', { prefill: true })
     expect(document.getElementById('retrieve-code-input').value).toBe('abcdefghijklmnop')
   })
 })
