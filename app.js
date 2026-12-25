@@ -112,40 +112,65 @@ export function setupPasteForm(formElement = null) {
   })
 }
 
-export function init() {
-  const codeSection = document.getElementById('code-section')
-  const mainSection = document.getElementById('main-section')
+export function switchTab(tabName) {
+  const createTab = document.getElementById('create-tab')
+  const retrieveTab = document.getElementById('retrieve-tab')
+  const tabCreateBtn = document.getElementById('tab-create')
+  const tabRetrieveBtn = document.getElementById('tab-retrieve')
+  if (!createTab || !retrieveTab || !tabCreateBtn || !tabRetrieveBtn) return
+  if (!createTab.classList || !retrieveTab.classList || !tabCreateBtn.classList || !tabRetrieveBtn.classList) return
 
-  if (!codeSection || !mainSection) return
-
-  const savedCode = getCode()
-
-  if (savedCode) {
-    codeSection.style.display = 'none'
-    mainSection.style.display = 'block'
-    renderClips()
+  if (tabName === 'create') {
+    createTab.style.display = 'block'
+    retrieveTab.style.display = 'none'
+    tabCreateBtn.classList.add('tab-active')
+    tabRetrieveBtn.classList.remove('tab-active')
   } else {
-    codeSection.style.display = 'block'
-    mainSection.style.display = 'none'
+    createTab.style.display = 'none'
+    retrieveTab.style.display = 'block'
+    tabCreateBtn.classList.remove('tab-active')
+    tabRetrieveBtn.classList.add('tab-active')
+  }
+}
+
+export function handleCreateCode() {
+  const input = document.getElementById('code-input')
+  if (!input || !isValidCode(input.value)) {
+    alert('Please enter an access code of at least 12 characters')
+    return
+  }
+  saveCode(input.value)
+  switchTab('retrieve')
+  renderClips()
+}
+
+export function handleRetrieveCode() {
+  // Implemented in Task 2 — retrieves clips for the entered code
+}
+
+export function init() {
+  const tabCreateBtn = document.getElementById('tab-create')
+  const tabRetrieveBtn = document.getElementById('tab-retrieve')
+  if (tabCreateBtn) {
+    tabCreateBtn.addEventListener('click', () => switchTab('create'))
+  }
+  if (tabRetrieveBtn) {
+    tabRetrieveBtn.addEventListener('click', () => switchTab('retrieve'))
   }
 
-  const createCodeBtn = document.getElementById('create-code')
-  if (createCodeBtn) {
-    createCodeBtn.addEventListener('click', () => {
-      const input = document.getElementById('code-input')
-      if (isValidCode(input.value)) {
-        saveCode(input.value)
-        codeSection.style.display = 'none'
-        mainSection.style.display = 'block'
-        renderClips()
-      } else {
-        alert('Please enter an access code of at least 12 characters')
-      }
-    })
+  const createBtn = document.getElementById('create-code')
+  if (createBtn) {
+    createBtn.addEventListener('click', handleCreateCode)
+  }
+
+  const retrieveBtn = document.getElementById('retrieve-code')
+  if (retrieveBtn) {
+    retrieveBtn.addEventListener('click', handleRetrieveCode)
   }
 
   setupPasteForm()
   setupCopyButtons()
+  switchTab('create')
 }
 
 if (typeof document !== 'undefined') {

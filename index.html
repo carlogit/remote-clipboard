@@ -16,11 +16,17 @@
 <body>
   <div id="app">
     <h1>Web Clipboard</h1>
-    <div id="code-section">
+    <div id="tab-switcher">
+      <button id="tab-create" class="tab-active">Create Code</button>
+      <button id="tab-retrieve">Retrieve Code</button>
+    </div>
+    <div id="create-tab">
       <label>Access code (12+ chars): <input type="text" id="code-input" placeholder="Create a code..."></label>
       <button id="create-code">Create Code</button>
     </div>
-    <div id="main-section" style="display: none;">
+    <div id="retrieve-tab" style="display: none;">
+      <label>Access code: <input type="text" id="retrieve-code-input" placeholder="Enter code..."></label>
+      <button id="retrieve-code">Retrieve</button>
       <form id="paste-form">
         <textarea id="clip-input" placeholder="Paste text or URL here..."></textarea>
         <button type="submit">Save</button>

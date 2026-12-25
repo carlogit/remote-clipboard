@@ -23,6 +23,34 @@ h1 {
   color: #333;
 }
 
+#tab-switcher {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 16px;
+}
+
+#tab-switcher button {
+  padding: 8px 16px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+  border-bottom: 2px solid transparent;
+  color: #666;
+}
+
+#tab-switcher button.tab-active {
+  border-bottom: 2px solid #007bff;
+  color: #007bff;
+  font-weight: 600;
+}
+
+#tab-switcher button:hover:not(.tab-active) {
+  color: #007bff;
+}
+
 #handle-section {
   margin-bottom: 20px;
   padding-bottom: 16px;

@@ -286,6 +286,77 @@ describe('code persistence', () => {
   })
 })
 
+describe('tab switching', () => {
+  beforeEach(() => {
+    const createTab = { style: { display: 'block' }, classList: { add: vi.fn(), remove: vi.fn() } }
+    const retrieveTab = { style: { display: 'none' }, classList: { add: vi.fn(), remove: vi.fn() } }
+    const tabCreateBtn = { classList: { add: vi.fn(), remove: vi.fn() } }
+    const tabRetrieveBtn = { classList: { add: vi.fn(), remove: vi.fn() } }
+    globalThis.document.getElementById.mockImplementation((id) => {
+      if (id === 'create-tab') return createTab
+      if (id === 'retrieve-tab') return retrieveTab
+      if (id === 'tab-create') return tabCreateBtn
+      if (id === 'tab-retrieve') return tabRetrieveBtn
+      return null
+    })
+  })
+
+  it('switchTab shows create tab and hides retrieve tab', async () => {
+    const { switchTab } = await import('./app.js')
+    switchTab('create')
+    expect(document.getElementById('create-tab').style.display).toBe('block')
+    expect(document.getElementById('retrieve-tab').style.display).toBe('none')
+  })
+
+  it('switchTab shows retrieve tab and hides create tab', async () => {
+    const { switchTab } = await import('./app.js')
+    switchTab('retrieve')
+    expect(document.getElementById('create-tab').style.display).toBe('none')
+    expect(document.getElementById('retrieve-tab').style.display).toBe('block')
+  })
+})
+
+describe('create code flow', () => {
+  beforeEach(() => {
+    const codeInput = { value: '' }
+    const createTab = { style: { display: 'block' }, classList: { add: vi.fn(), remove: vi.fn() } }
+    const retrieveTab = { style: { display: 'none' }, classList: { add: vi.fn(), remove: vi.fn() } }
+    const tabCreateBtn = { classList: { add: vi.fn(), remove: vi.fn() } }
+    const tabRetrieveBtn = { classList: { add: vi.fn(), remove: vi.fn() } }
+    globalThis.document.getElementById.mockImplementation((id) => {
+      if (id === 'code-input') return codeInput
+      if (id === 'create-tab') return createTab
+      if (id === 'retrieve-tab') return retrieveTab
+      if (id === 'tab-create') return tabCreateBtn
+      if (id === 'tab-retrieve') return tabRetrieveBtn
+      return null
+    })
+    localStorage.clear()
+  })
+
+  it('creates a valid 12+ char code, saves it, switches to retrieve tab', async () => {
+    const codeInput = document.getElementById('code-input')
+    codeInput.value = 'abcdefghijklmnop'
+    const { handleCreateCode } = await import('./app.js')
+    handleCreateCode()
+    expect(localStorage.getItem('clipboard_code')).toBe('abcdefghijklmnop')
+    expect(document.getElementById('create-tab').style.display).toBe('none')
+    expect(document.getElementById('retrieve-tab').style.display).toBe('block')
+  })
+
+  it('rejects code shorter than 12 characters and does not switch tabs', async () => {
+    const codeInput = document.getElementById('code-input')
+    codeInput.value = 'short'
+    const alertSpy = vi.fn()
+    globalThis.alert = alertSpy
+    const { handleCreateCode } = await import('./app.js')
+    handleCreateCode()
+    expect(localStorage.getItem('clipboard_code')).toBeNull()
+    expect(alertSpy).toHaveBeenCalledWith('Please enter an access code of at least 12 characters')
+    expect(document.getElementById('retrieve-tab').style.display).toBe('none')
+  })
+})
+
 describe('migration content', () => {
   const sql = fs.readFileSync(
     'docs/superpowers/migrations/2026-12-24-access-code.sql',
