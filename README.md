@@ -77,23 +77,19 @@ $$;
 ```
 
 3. Copy your project URL and anon key from Settings → API
-4. Create a `.env` file from `.env.example`:
-
-```
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-key
-```
-
-5. Never commit `.env` — it's in `.gitignore`
+4. Open `supabase.js` and replace `YOUR_SUPABASE_URL` and `YOUR_SUPABASE_ANON_KEY` with your values.
 
 ## Local development
+
+No `npm install` is needed to run the app — it's vanilla HTML/CSS/JS with no build step.
+
+- **To use the app:** open `index.html` directly in your browser, or serve it with any static file server (e.g., GitHub Pages).
+- **To run the unit tests:** you do need the dev dependencies:
 
 ```bash
 npm install
 npm test
 ```
-
-Open `index.html` directly in your browser, or serve with any static file server.
 
 ## Tech stack
 
