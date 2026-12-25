@@ -5,7 +5,7 @@ A personal web clipboard — copy text on one device, open the app on another ma
 ## How it works
 
 1. **Create Code tab**: Enter an access code (12+ characters) and click **Create Code** — it's saved in your browser's localStorage and you're automatically switched to the Retrieve tab.
-2. **Retrieve Code tab**: Enter (or confirm) your access code and click **Retrieve** — your clips appear. You can enter a different code to view another code's clips.
+2. **Retrieve Data tab**: Enter (or confirm) your access code and click **Retrieve** — your clips appear. You can enter a different code to view another code's clips.
 3. Paste text or a URL and click **Save** to add more clips to the current access code.
 4. Click **Copy** on any clip to copy it to your clipboard.
 

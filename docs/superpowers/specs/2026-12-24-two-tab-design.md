@@ -5,7 +5,7 @@
 **Why:** Clear separation of creation vs. retrieval; user controls when to switch, and creating a code doesn't immediately show items.
 
 **Goals:**
-- Two tabs: "Create Code" and "Retrieve Code" with a tab switcher
+- Two tabs: "Create Code" and "Retrieve Data" with a tab switcher
 - Create tab: 12+ char code input + "Create Code" button only, no items shown
 - Retrieve tab: remembered code input + "Retrieve" button + item list + paste form to add items to that code
 - Auto-switch to Retrieve tab after a code is successfully created
@@ -30,7 +30,7 @@
 **Approach (chosen):**
 - Frontend: single `index.html` with two tab sections hidden/shown via CSS
 - `Create Code` tab: input (12+ char validation) + create button; on success saves code and switches to Retrieve tab
-- `Retrieve Code` tab: code input (pre-filled from localStorage) + Retrieve button + clip list + paste form
+- `Retrieve Data` tab: code input (pre-filled from localStorage) + Retrieve button + clip list + paste form
 - Paste form on Retrieve tab saves new clips to the currently active code via direct insert
 - Retrieve button calls `get_clip_by_code` RPC for the entered code
 - `enforce_clip_cap` RPC called after each insert to keep 50 most recent per code
