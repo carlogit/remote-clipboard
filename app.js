@@ -130,6 +130,11 @@ export function switchTab(tabName) {
     retrieveTab.style.display = 'block'
     tabCreateBtn.classList.remove('tab-active')
     tabRetrieveBtn.classList.add('tab-active')
+    const retrieveInput = document.getElementById('retrieve-code-input')
+    const remembered = getCode()
+    if (retrieveInput && remembered) {
+      retrieveInput.value = remembered
+    }
   }
 }
 
@@ -147,7 +152,9 @@ export function handleCreateCode() {
 export async function handleRetrieveCode() {
   const input = document.getElementById('retrieve-code-input')
   if (!input) return
-  saveCode(input.value)
+  if (isValidCode(input.value)) {
+    saveCode(input.value)
+  }
   await renderClips()
 }
 

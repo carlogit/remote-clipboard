@@ -286,6 +286,62 @@ describe('code persistence', () => {
   })
 })
 
+describe('retrieve tab pre-fill', () => {
+  beforeEach(() => {
+    vi.resetModules()
+    localStorage.clear()
+    localStorage.setItem('clipboard_code', 'abcdefghijklmnop')
+
+    const retrieveInput = { value: '' }
+    const createTab = { style: {}, classList: { add: vi.fn(), remove: vi.fn() } }
+    const retrieveTab = { style: { display: 'none' }, classList: { add: vi.fn(), remove: vi.fn() } }
+    const tabCreateBtn = { classList: { add: vi.fn(), remove: vi.fn() }, addEventListener: vi.fn() }
+    const tabRetrieveBtn = { classList: { add: vi.fn(), remove: vi.fn() }, addEventListener: vi.fn() }
+    globalThis.document.getElementById.mockImplementation((id) => {
+      if (id === 'retrieve-code-input') return retrieveInput
+      if (id === 'create-tab') return createTab
+      if (id === 'retrieve-tab') return retrieveTab
+      if (id === 'tab-create') return tabCreateBtn
+      if (id === 'tab-retrieve') return tabRetrieveBtn
+      return null
+    })
+  })
+
+  it('switchTab("retrieve") pre-fills retrieve input from localStorage', async () => {
+    const { switchTab } = await import('./app.js')
+    switchTab('retrieve')
+    expect(document.getElementById('retrieve-code-input').value).toBe('abcdefghijklmnop')
+  })
+})
+
+describe('handleRetrieveCode code validation', () => {
+  beforeEach(() => {
+    vi.resetModules()
+    localStorage.clear()
+    localStorage.setItem('clipboard_code', 'abcdefghijklmnop')
+
+    const retrieveInput = { value: 'short' }
+    globalThis.document.getElementById.mockImplementation((id) => {
+      if (id === 'retrieve-code-input') return retrieveInput
+      return null
+    })
+  })
+
+  it('does not clobber remembered code with an invalid entered code', async () => {
+    const { handleRetrieveCode } = await import('./app.js')
+    await handleRetrieveCode()
+    expect(localStorage.getItem('clipboard_code')).toBe('abcdefghijklmnop')
+  })
+
+  it('does not clobber remembered code with an empty entered code', async () => {
+    const retrieveInput = document.getElementById('retrieve-code-input')
+    retrieveInput.value = ''
+    const { handleRetrieveCode } = await import('./app.js')
+    await handleRetrieveCode()
+    expect(localStorage.getItem('clipboard_code')).toBe('abcdefghijklmnop')
+  })
+})
+
 describe('tab switching', () => {
   beforeEach(() => {
     const createTab = { style: { display: 'block' }, classList: { add: vi.fn(), remove: vi.fn() } }
