@@ -58,6 +58,13 @@ export function escapeHtmlAttr(text) {
   return text.replace(/"/g, '&quot;')
 }
 
+export function getErrorMessage(err) {
+  if (err && err.message && err.message.includes('Failed to fetch')) {
+    return 'Unable to connect to the server. Please check your internet connection and try again.'
+  }
+  return err?.message || 'An unexpected error occurred'
+}
+
 export async function renderClips(listElement = null) {
   const list = listElement ?? document.getElementById('clip-list')
   if (!list) return
@@ -66,7 +73,7 @@ export async function renderClips(listElement = null) {
   try {
     clips = await loadClips()
   } catch (err) {
-    alert(err.message)
+    alert(getErrorMessage(err))
     return
   }
   list.innerHTML = clips
@@ -107,7 +114,7 @@ export function setupPasteForm(formElement = null) {
       input.value = ''
       await renderClips()
     } catch (err) {
-      alert(err.message)
+      alert(getErrorMessage(err))
     }
   })
 }

@@ -132,6 +132,25 @@ describe('saveClip', () => {
     const { saveClip } = await import('./app.js')
     await expect(saveClip('https://example.com')).rejects.toThrow('code')
   })
+
+  it('throws network error when insert fails', async () => {
+    const mockInsert = vi.fn().mockRejectedValue(new Error('Failed to fetch'))
+    const mockFrom = vi.fn().mockReturnValue({ insert: mockInsert })
+    const mockRpc = vi.fn().mockResolvedValue({ data: null, error: null })
+    const mockSupabase = { from: mockFrom, rpc: mockRpc }
+    vi.resetModules()
+    vi.mocked(createClient).mockReturnValue(mockSupabase)
+    process.env.VITE_SUPABASE_URL = 'https://example.supabase.co'
+    process.env.VITE_SUPABASE_ANON_KEY = 'test-anon-key'
+    localStorage.clear()
+    localStorage.setItem('clipboard_code', 'abcdefghijkl')
+
+    const { saveClip } = await import('./app.js')
+    await expect(saveClip('https://example.com')).rejects.toThrow('Failed to fetch')
+
+    delete process.env.VITE_SUPABASE_URL
+    delete process.env.VITE_SUPABASE_ANON_KEY
+  })
 })
 
 describe('loadClips', () => {
@@ -208,6 +227,31 @@ describe('renderClips error handling', () => {
     await renderClips(fakeList)
 
     expect(alertSpy).toHaveBeenCalledWith('rpc failed')
+  })
+
+  it('shows friendly message when network fails on read', async () => {
+    const alertSpy = vi.fn()
+    globalThis.alert = alertSpy
+
+    const mockRpc = vi.fn().mockRejectedValue(new Error('Failed to fetch'))
+    const mockSupabase = { rpc: mockRpc }
+    vi.resetModules()
+    vi.mocked(createClient).mockReturnValue(mockSupabase)
+    process.env.VITE_SUPABASE_URL = 'https://example.supabase.co'
+    process.env.VITE_SUPABASE_ANON_KEY = 'test-anon-key'
+    localStorage.clear()
+    localStorage.setItem('clipboard_code', 'abcdefghijkl')
+
+    const { renderClips } = await import('./app.js')
+    const fakeList = { innerHTML: '' }
+    await renderClips(fakeList)
+
+    expect(alertSpy).toHaveBeenCalledWith(
+      'Unable to connect to the server. Please check your internet connection and try again.'
+    )
+
+    delete process.env.VITE_SUPABASE_URL
+    delete process.env.VITE_SUPABASE_ANON_KEY
   })
 })
 
