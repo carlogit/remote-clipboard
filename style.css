@@ -105,7 +105,7 @@ h1 {
 }
 
 #paste-form button[type="submit"] {
-  padding: 9px 20px;
+  padding: 7px 20px;
   font-size: 14px;
   background-color: #28a745;
   color: white;
@@ -121,7 +121,7 @@ h1 {
 
 #create-code,
 #retrieve-code {
-  padding: 9px 20px;
+  padding: 7px 20px;
   font-size: 14px;
   background-color: #28a745;
   color: white;
