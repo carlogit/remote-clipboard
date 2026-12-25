@@ -1,11 +1,11 @@
 # Note
-This was generated using obra/superpowers with the following tools:
+This was generated using **obra/superpowers** with the following tools:
 - OpenCode
 - Nemotron 3.5 Super VL (free)
 
 # Web Clipboard
 
-A personal web clipboard — copy text on one device, open the app on another machine/browser, create an access code, retrieve your clips. Keeps the most recent 50 items per access code. Built with Supabase (PostgreSQL + Row Level Security) and hosted on GitHub Pages. No backend server, no passwords.
+A personal web clipboard — copy text on one device, open the app on another machine/browser, create an access code, retrieve your clips. Keeps the most recent 50 items per access code. Built with Supabase (PostgreSQL + Row Level Security). I can be easily hosted on GitHub Pages or CloudFlare. No backend server, no passwords.
 
 ## How it works
 
@@ -19,12 +19,6 @@ A personal web clipboard — copy text on one device, open the app on another ma
 There is **no login and no password**. Your clips are isolated by access code using Supabase Row Level Security, but if someone knows or guesses your access code, they can read and write your clips. Treat your access code like a semi-public room name — pick something hard to guess. Do not store passwords, credit cards, or private keys.
 
 There is no way to list all access codes or dump all clips — reads are only possible through a database function that returns clips for one exact code.
-
-## Deployment (GitHub Pages)
-
-1. Push this repository to GitHub
-2. In your repo settings, go to **Pages** and set the source to the `main` branch (root folder)
-3. Your site will be available at `https://<your-username>.github.io/<repo-name>/`
 
 ## Supabase setup
 
@@ -96,4 +90,4 @@ npm test
 - Vanilla HTML/CSS/JS
 - Supabase JS client (@supabase/supabase-js)
 - Vitest for unit tests
-- GitHub Pages for hosting
+- GitHub Pages or CloudFlare for hosting
