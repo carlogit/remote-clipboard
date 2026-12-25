@@ -119,6 +119,22 @@ h1 {
   background-color: #1e7e34;
 }
 
+#create-code,
+#retrieve-code {
+  padding: 10px 20px;
+  font-size: 14px;
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+#create-code:hover,
+#retrieve-code:hover {
+  background-color: #1e7e34;
+}
+
 #clip-list {
   list-style: none;
   padding: 0;
