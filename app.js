@@ -117,7 +117,7 @@ export async function renderClips(listElement = null) {
       (c) => `
       <li>
         <span>${escapeHtml(c.content)}</span>
-        <button data-copy="${escapeHtmlAttr(c.content)}">Copy</button>
+        <button data-copy="${escapeHtmlAttr(c.content)}" data-id="${c.id}">Copy</button>
       </li>
     `
     )
@@ -128,10 +128,21 @@ export function setupCopyButtons(listElement = null) {
   const list = listElement ?? document.getElementById('clip-list')
   if (!list) return
 
-  list.addEventListener('click', (e) => {
+  list.addEventListener('click', async (e) => {
     const button = e.target.closest('button[data-copy]')
-    if (button) {
-      navigator.clipboard.writeText(button.dataset.copy)
+    if (!button) return
+
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy)
+
+      const clipId = button.dataset.id
+      if (clipId) {
+        await supabase.rpc('delete_clip_by_id', { p_code: clipId })
+        showToast('Copied & deleted')
+        await renderClips()
+      }
+    } catch (err) {
+      showToast(getErrorMessage(err))
     }
   })
 }

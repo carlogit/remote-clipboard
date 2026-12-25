@@ -425,9 +425,44 @@ describe('UI', () => {
       const clickCall = clipList.addEventListener.mock.calls.find(call => call[0] === 'click')
       const clickHandler = clickCall[1]
       const button = { dataset: { copy: 'hello world' } }
-      clickHandler({ target: { closest: () => button } })
+      await clickHandler({ target: { closest: () => button } })
 
       expect(writeText).toHaveBeenCalledWith('hello world')
+    })
+
+    it('copies clip content then deletes it via delete_clip_by_id RPC', async () => {
+      vi.resetModules()
+
+      const mockRpc = vi.fn().mockResolvedValue({ data: null, error: null })
+      const mockSupabase = { rpc: mockRpc }
+      vi.mocked(createClient).mockReturnValue(mockSupabase)
+
+      const { setupCopyButtons } = await import('./app.js')
+
+      const writeText = vi.fn().mockResolvedValue(undefined)
+      Object.defineProperty(globalThis.navigator, 'clipboard', {
+        value: { writeText },
+        writable: true
+      })
+
+      process.env.VITE_SUPABASE_URL = 'https://example.supabase.co'
+      process.env.VITE_SUPABASE_ANON_KEY = 'test-anon-key'
+
+      const clipList = {
+        addEventListener: vi.fn(),
+        innerHTML: '',
+        querySelector: vi.fn(() => null),
+        style: {}
+      }
+      setupCopyButtons(clipList)
+
+      const clickCall = clipList.addEventListener.mock.calls.find(call => call[0] === 'click')
+      const clickHandler = clickCall[1]
+      const button = { dataset: { copy: 'hello world', id: '42' } }
+      await clickHandler({ target: { closest: () => button } })
+
+      expect(writeText).toHaveBeenCalledWith('hello world')
+      expect(mockRpc).toHaveBeenCalledWith('delete_clip_by_id', { p_code: '42' })
     })
   })
 
