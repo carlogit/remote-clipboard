@@ -149,6 +149,36 @@ describe('saveClip', () => {
     expect(result.error).toBeNull()
   })
 
+  it('rejects clip content longer than 200 characters', async () => {
+    const { saveClip } = await import('./app.js')
+    await expect(saveClip('a'.repeat(201))).rejects.toThrow('200 characters')
+  })
+
+  it('accepts clip content of exactly 200 characters', async () => {
+    const mockInsert = vi.fn().mockResolvedValue({ data: [], error: null })
+    const mockRpc = vi.fn().mockResolvedValue({ data: null, error: null })
+    const mockFrom = vi.fn().mockReturnValue({ insert: mockInsert })
+    const mockSupabase = { from: mockFrom, rpc: mockRpc }
+
+    vi.resetModules()
+    vi.mocked(createClient).mockReset()
+    mockInsert.mockClear()
+    mockRpc.mockClear()
+    mockFrom.mockClear()
+    vi.mocked(createClient).mockReturnValue(mockSupabase)
+    process.env.VITE_SUPABASE_URL = 'https://example.supabase.co'
+    process.env.VITE_SUPABASE_ANON_KEY = 'test-anon-key'
+    localStorage.clear()
+    localStorage.setItem('clipboard_code', 'abcdefghijkl')
+
+    const { saveClip } = await import('./app.js')
+    await saveClip('a'.repeat(200))
+
+    expect(mockInsert).toHaveBeenCalledWith([
+      { access_code: 'abcdefghijkl', content: 'a'.repeat(200) },
+    ])
+  })
+
   it('rejects empty content', async () => {
     const { saveClip } = await import('./app.js')
     await expect(saveClip('')).rejects.toThrow('content')

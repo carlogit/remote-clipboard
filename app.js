@@ -13,10 +13,14 @@ export function getCode() {
 }
 
 const MAX_CLIPS = 50
+const MAX_CLIP_LENGTH = 200
 
 export async function saveClip(content) {
   if (!content || content.trim().length === 0) {
     throw new Error('Clip content cannot be empty')
+  }
+  if (content.trim().length > MAX_CLIP_LENGTH) {
+    throw new Error(`Clip content cannot exceed ${MAX_CLIP_LENGTH} characters`)
   }
 
   if (!supabase) {
