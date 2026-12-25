@@ -357,6 +357,61 @@ describe('create code flow', () => {
   })
 })
 
+describe('retrieve code flow', () => {
+  beforeEach(() => {
+    const retrieveInput = { value: '' }
+    const retrieveTab = { style: { display: 'none' } }
+    const clipList = { addEventListener: vi.fn(), innerHTML: '', style: {} }
+    globalThis.document.getElementById.mockImplementation((id) => {
+      if (id === 'retrieve-code-input') return retrieveInput
+      if (id === 'retrieve-tab') return retrieveTab
+      if (id === 'clip-list') return clipList
+      return null
+    })
+    localStorage.clear()
+  })
+
+  afterEach(() => {
+    delete process.env.VITE_SUPABASE_URL
+    delete process.env.VITE_SUPABASE_ANON_KEY
+  })
+
+  it('retrieves clips for entered code and saves code to localStorage', async () => {
+    const clips = [
+      { id: 1, content: 'hello', created_at: '2026-01-01' }
+    ]
+    const mockRpc = vi.fn().mockResolvedValue({ data: clips, error: null })
+    const mockSupabase = { rpc: mockRpc }
+    vi.resetModules()
+    vi.mocked(createClient).mockReturnValue(mockSupabase)
+    process.env.VITE_SUPABASE_URL = 'https://example.supabase.co'
+    process.env.VITE_SUPABASE_ANON_KEY = 'test-anon-key'
+
+    const retrieveInput = document.getElementById('retrieve-code-input')
+    retrieveInput.value = 'abcdefghijklmnop'
+    const { handleRetrieveCode } = await import('./app.js')
+    await handleRetrieveCode()
+
+    expect(localStorage.getItem('clipboard_code')).toBe('abcdefghijklmnop')
+    expect(mockRpc).toHaveBeenCalledWith('get_clip_by_code', { p_code: 'abcdefghijklmnop' })
+    expect(document.getElementById('clip-list').innerHTML).toContain('hello')
+  })
+
+  it('retrieve with empty code does not crash', async () => {
+    const mockRpc = vi.fn().mockResolvedValue({ data: [], error: null })
+    const mockSupabase = { rpc: mockRpc }
+    vi.resetModules()
+    vi.mocked(createClient).mockReturnValue(mockSupabase)
+    process.env.VITE_SUPABASE_URL = 'https://example.supabase.co'
+    process.env.VITE_SUPABASE_ANON_KEY = 'test-anon-key'
+
+    const retrieveInput = document.getElementById('retrieve-code-input')
+    retrieveInput.value = ''
+    const { handleRetrieveCode } = await import('./app.js')
+    await expect(handleRetrieveCode()).resolves.not.toThrow()
+  })
+})
+
 describe('migration content', () => {
   const sql = fs.readFileSync(
     'docs/superpowers/migrations/2026-12-24-access-code.sql',

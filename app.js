@@ -144,8 +144,11 @@ export function handleCreateCode() {
   renderClips()
 }
 
-export function handleRetrieveCode() {
-  // Implemented in Task 2 — retrieves clips for the entered code
+export async function handleRetrieveCode() {
+  const input = document.getElementById('retrieve-code-input')
+  if (!input) return
+  saveCode(input.value)
+  await renderClips()
 }
 
 export function init() {
