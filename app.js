@@ -66,6 +66,31 @@ export function escapeHtmlAttr(text) {
   return text.replace(/"/g, '&quot;')
 }
 
+export function showToast(message) {
+  const container = document.getElementById('toast-container')
+  if (!container || typeof container.appendChild !== 'function') return
+
+  const toast = document.createElement('div')
+  toast.className = 'toast'
+  toast.innerHTML = `
+    <span>${escapeHtml(message)}</span>
+    <button class="close-btn" aria-label="Close">×</button>
+  `
+
+  const closeBtn = toast.querySelector('.close-btn')
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => {
+      toast.remove()
+    })
+  }
+
+  container.appendChild(toast)
+
+  setTimeout(() => {
+    toast.remove()
+  }, 5000)
+}
+
 export function getErrorMessage(err) {
   if (err && err.message && err.message.includes('Failed to fetch')) {
     return 'Unable to connect to the server. Please check your internet connection and try again.'
@@ -76,7 +101,7 @@ export function getErrorMessage(err) {
 export async function renderClips(listElement = null) {
   const list = listElement ?? document.getElementById('clip-list')
   if (!list) {
-    alert('Clip list not found')
+    showToast('Clip list not found')
     return
   }
 
@@ -84,7 +109,7 @@ export async function renderClips(listElement = null) {
   try {
     clips = await loadClips()
   } catch (err) {
-    alert(getErrorMessage(err))
+    showToast(getErrorMessage(err))
     return
   }
   list.innerHTML = clips
@@ -125,7 +150,7 @@ export function setupPasteForm(formElement = null) {
       input.value = ''
       await renderClips()
     } catch (err) {
-      alert(getErrorMessage(err))
+      showToast(getErrorMessage(err))
     }
   })
 }
@@ -173,7 +198,7 @@ export function switchTab(tabName, options = {}) {
 export function handleCreateCode() {
   const input = document.getElementById('code-input')
   if (!input || !isValidCode(input.value)) {
-    alert('Please enter an access code of at least 12 characters')
+    showToast('Please enter an access code of at least 12 characters')
     return
   }
   saveCode(input.value)
@@ -185,7 +210,7 @@ export async function handleRetrieveCode() {
   try {
     const input = document.getElementById('retrieve-code-input')
     if (!input) {
-      alert('Access code input not found')
+      showToast('Access code input not found')
       return
     }
     if (isValidCode(input.value)) {
@@ -193,14 +218,14 @@ export async function handleRetrieveCode() {
     }
     await renderClips()
   } catch (err) {
-    alert(getErrorMessage(err))
+    showToast(getErrorMessage(err))
   }
 }
 
 export function init() {
   try {
     if (supabaseError) {
-      alert(getErrorMessage(new Error(supabaseError)))
+      showToast(getErrorMessage(new Error(supabaseError)))
       return
     }
 
@@ -239,7 +264,7 @@ export function init() {
     updateCreateButtonState()
     updateRetrieveButtonState()
   } catch (err) {
-    alert(getErrorMessage(err))
+    showToast(getErrorMessage(err))
   }
 }
 

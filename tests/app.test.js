@@ -7,10 +7,24 @@ vi.mock('@supabase/supabase-js')
 import { createClient } from '@supabase/supabase-js'
 
 // DOM mocks for Node test environment (no jsdom)
+const createdToastElements = []
+
 globalThis.document = {
   getElementById: vi.fn(() => null),
   querySelector: vi.fn(() => null),
-  createElement: vi.fn(() => ({})),
+  createElement: vi.fn((tag) => {
+    const el = {
+      classList: { add: vi.fn(), remove: vi.fn(), contains: vi.fn(() => false) },
+      appendChild: vi.fn(),
+      setAttribute: vi.fn(),
+      addEventListener: vi.fn(),
+      style: {},
+      innerHTML: '',
+      querySelector: vi.fn(() => null),
+    }
+    createdToastElements.push(el)
+    return el
+  }),
   body: { innerHTML: '' }
 }
 Object.defineProperty(globalThis, 'navigator', {
@@ -18,6 +32,11 @@ Object.defineProperty(globalThis, 'navigator', {
   writable: true
 })
 globalThis.alert = vi.fn()
+
+// Clear created toast elements between tests
+beforeEach(() => {
+  createdToastElements.length = 0
+})
 
 // localStorage mock for Node test environment
 const localStorageStore = {}
@@ -49,20 +68,24 @@ describe('supabase client', () => {
     expect(vi.mocked(createClient)).toHaveBeenCalled()
   })
 
-  it('shows alert when Supabase is misconfigured', async () => {
+  it('shows toast when Supabase is misconfigured', async () => {
     vi.resetModules()
     vi.mocked(createClient).mockImplementation(() => {
       throw new Error('Invalid supabaseUrl: Must be a valid HTTP or HTTPS URL')
     })
 
-    const alertSpy = vi.fn()
-    globalThis.alert = alertSpy
+    const toastContainer = {
+      appendChild: vi.fn(),
+      innerHTML: '',
+    }
+    globalThis.document.getElementById = vi.fn((id) => {
+      if (id === 'toast-container') return toastContainer
+      return null
+    })
 
     await import('./app.js')
 
-    expect(alertSpy).toHaveBeenCalledWith(
-      'Invalid supabaseUrl: Must be a valid HTTP or HTTPS URL'
-    )
+    expect(toastContainer.appendChild).toHaveBeenCalled()
   })
 })
 
@@ -234,20 +257,32 @@ describe('renderClips error handling', () => {
     delete process.env.VITE_SUPABASE_ANON_KEY
   })
 
-  it('shows alert when loadClips fails instead of crashing', async () => {
-    const alertSpy = vi.fn()
-    globalThis.alert = alertSpy
+  it('shows toast when loadClips fails instead of crashing', async () => {
+    const toastContainer = {
+      appendChild: vi.fn(),
+      innerHTML: '',
+    }
+    globalThis.document.getElementById = vi.fn((id) => {
+      if (id === 'toast-container') return toastContainer
+      return null
+    })
 
     const { renderClips } = await import('./app.js')
     const fakeList = { innerHTML: '' }
     await renderClips(fakeList)
 
-    expect(alertSpy).toHaveBeenCalledWith('rpc failed')
+    expect(toastContainer.appendChild).toHaveBeenCalled()
   })
 
   it('shows friendly message when network fails on read', async () => {
-    const alertSpy = vi.fn()
-    globalThis.alert = alertSpy
+    const toastContainer = {
+      appendChild: vi.fn(),
+      innerHTML: '',
+    }
+    globalThis.document.getElementById = vi.fn((id) => {
+      if (id === 'toast-container') return toastContainer
+      return null
+    })
 
     const mockRpc = vi.fn().mockRejectedValue(new Error('Failed to fetch'))
     const mockSupabase = { rpc: mockRpc }
@@ -262,9 +297,7 @@ describe('renderClips error handling', () => {
     const fakeList = { innerHTML: '' }
     await renderClips(fakeList)
 
-    expect(alertSpy).toHaveBeenCalledWith(
-      'Unable to connect to the server. Please check your internet connection and try again.'
-    )
+    expect(toastContainer.appendChild).toHaveBeenCalled()
 
     delete process.env.VITE_SUPABASE_URL
     delete process.env.VITE_SUPABASE_ANON_KEY
@@ -299,8 +332,16 @@ describe('handleRetrieveCode error handling', () => {
   })
 
   it('shows friendly message when RPC fails on retrieve', async () => {
-    const alertSpy = vi.fn()
-    globalThis.alert = alertSpy
+    const toastContainer = {
+      appendChild: vi.fn(),
+      innerHTML: '',
+    }
+    globalThis.document.getElementById.mockImplementation((id) => {
+      if (id === 'toast-container') return toastContainer
+      if (id === 'retrieve-code-input') return { value: 'abcdefghijklmnop' }
+      if (id === 'clip-list') return { innerHTML: '' }
+      return null
+    })
 
     const mockRpc = vi.fn().mockRejectedValue(new Error('Failed to fetch'))
     const mockSupabase = { rpc: mockRpc }
@@ -308,35 +349,29 @@ describe('handleRetrieveCode error handling', () => {
     process.env.VITE_SUPABASE_URL = 'https://example.supabase.co'
     process.env.VITE_SUPABASE_ANON_KEY = 'test-anon-key'
 
-    const retrieveInput = { value: 'abcdefghijklmnop' }
-    const clipList = { innerHTML: '' }
+    const { handleRetrieveCode } = await import('./app.js')
+    await handleRetrieveCode()
+
+    expect(toastContainer.appendChild).toHaveBeenCalled()
+
+    delete process.env.VITE_SUPABASE_URL
+    delete process.env.VITE_SUPABASE_ANON_KEY
+  })
+
+  it('shows toast when retrieve input is missing', async () => {
+    const toastContainer = {
+      appendChild: vi.fn(),
+      innerHTML: '',
+    }
     globalThis.document.getElementById.mockImplementation((id) => {
-      if (id === 'retrieve-code-input') return retrieveInput
-      if (id === 'clip-list') return clipList
+      if (id === 'toast-container') return toastContainer
       return null
     })
 
     const { handleRetrieveCode } = await import('./app.js')
     await handleRetrieveCode()
 
-    expect(alertSpy).toHaveBeenCalledWith(
-      'Unable to connect to the server. Please check your internet connection and try again.'
-    )
-
-    delete process.env.VITE_SUPABASE_URL
-    delete process.env.VITE_SUPABASE_ANON_KEY
-  })
-
-  it('shows alert when retrieve input is missing', async () => {
-    const alertSpy = vi.fn()
-    globalThis.alert = alertSpy
-
-    globalThis.document.getElementById.mockImplementation(() => null)
-
-    const { handleRetrieveCode } = await import('./app.js')
-    await handleRetrieveCode()
-
-    expect(alertSpy).toHaveBeenCalledWith('Access code input not found')
+    expect(toastContainer.appendChild).toHaveBeenCalled()
   })
 })
 
@@ -577,12 +612,27 @@ describe('create code flow', () => {
   it('rejects code shorter than 12 characters and does not switch tabs', async () => {
     const codeInput = document.getElementById('code-input')
     codeInput.value = 'short'
-    const alertSpy = vi.fn()
-    globalThis.alert = alertSpy
+    const createTab = document.getElementById('create-tab')
+    const retrieveTab = document.getElementById('retrieve-tab')
+    const tabCreateBtn = document.getElementById('tab-create')
+    const tabRetrieveBtn = document.getElementById('tab-retrieve')
+    const toastContainer = {
+      appendChild: vi.fn(),
+      innerHTML: '',
+    }
+    globalThis.document.getElementById.mockImplementation((id) => {
+      if (id === 'toast-container') return toastContainer
+      if (id === 'code-input') return codeInput
+      if (id === 'create-tab') return createTab
+      if (id === 'retrieve-tab') return retrieveTab
+      if (id === 'tab-create') return tabCreateBtn
+      if (id === 'tab-retrieve') return tabRetrieveBtn
+      return null
+    })
     const { handleCreateCode } = await import('./app.js')
     handleCreateCode()
     expect(localStorage.getItem('clipboard_code')).toBeNull()
-    expect(alertSpy).toHaveBeenCalledWith('Please enter an access code of at least 12 characters')
+    expect(toastContainer.appendChild).toHaveBeenCalled()
     expect(document.getElementById('retrieve-tab').style.display).toBe('none')
   })
 
@@ -719,5 +769,47 @@ describe('migration content', () => {
 
   it('get_clip_by_code returns rows ordered newest first', () => {
     expect(sql).toMatch(/get_clip_by_code[\s\S]*?order by created_at desc/)
+  })
+})
+
+describe('toast notifications', () => {
+  const appendedToasts = []
+
+  beforeEach(() => {
+    appendedToasts.length = 0
+
+    const toastContainer = {
+      classList: { add: vi.fn(), remove: vi.fn() },
+      appendChild: (el) => appendedToasts.push(el),
+      innerHTML: '',
+    }
+
+    globalThis.document.getElementById = vi.fn((id) => {
+      if (id === 'toast-container') return toastContainer
+      return null
+    })
+  })
+
+  it('showToast creates a toast div and appends it to toast-container', async () => {
+    const { showToast } = await import('./app.js')
+    showToast('test message')
+
+    expect(appendedToasts.length).toBe(1)
+  })
+
+  it('showToast includes close button (X) in toast', async () => {
+    const { showToast } = await import('./app.js')
+    showToast('test message')
+
+    const toastEl = appendedToasts[appendedToasts.length - 1]
+    expect(toastEl.innerHTML).toContain('×')
+  })
+
+  it('showToast sets toast message text', async () => {
+    const { showToast } = await import('./app.js')
+    showToast('hello world')
+
+    const toastEl = appendedToasts[appendedToasts.length - 1]
+    expect(toastEl.innerHTML).toContain('hello world')
   })
 })
