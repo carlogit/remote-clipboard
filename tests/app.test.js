@@ -388,11 +388,13 @@ describe('handleRetrieveCode code validation', () => {
 
 describe('tab switching', () => {
   beforeEach(() => {
+    const codeInput = { value: 'existing-code' }
     const createTab = { style: { display: 'block' }, classList: { add: vi.fn(), remove: vi.fn() } }
     const retrieveTab = { style: { display: 'none' }, classList: { add: vi.fn(), remove: vi.fn() } }
     const tabCreateBtn = { classList: { add: vi.fn(), remove: vi.fn() } }
     const tabRetrieveBtn = { classList: { add: vi.fn(), remove: vi.fn() } }
     globalThis.document.getElementById.mockImplementation((id) => {
+      if (id === 'code-input') return codeInput
       if (id === 'create-tab') return createTab
       if (id === 'retrieve-tab') return retrieveTab
       if (id === 'tab-create') return tabCreateBtn
@@ -413,6 +415,14 @@ describe('tab switching', () => {
     switchTab('retrieve')
     expect(document.getElementById('create-tab').style.display).toBe('none')
     expect(document.getElementById('retrieve-tab').style.display).toBe('block')
+  })
+
+  it('switchTab clears the create-code input when showing the create tab', async () => {
+    const codeInput = document.getElementById('code-input')
+    codeInput.value = 'abcdefghijklmnop'
+    const { switchTab } = await import('./app.js')
+    switchTab('create')
+    expect(codeInput.value).toBe('')
   })
 })
 

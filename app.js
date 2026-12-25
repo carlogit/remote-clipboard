@@ -132,6 +132,10 @@ export function switchTab(tabName) {
     retrieveTab.style.display = 'none'
     tabCreateBtn.classList.add('tab-active')
     tabRetrieveBtn.classList.remove('tab-active')
+    const codeInput = document.getElementById('code-input')
+    if (codeInput) {
+      codeInput.value = ''
+    }
   } else {
     createTab.style.display = 'none'
     retrieveTab.style.display = 'block'
