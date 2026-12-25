@@ -1,3 +1,8 @@
+# Note
+This was generated using obra/superpowers with the following tools:
+- OpenCode
+- Nemotron 3.5 Super VL (free)
+
 # Web Clipboard
 
 A personal web clipboard — copy text on one device, open the app on another machine/browser, create an access code, retrieve your clips. Keeps the most recent 50 items per access code. Built with Supabase (PostgreSQL + Row Level Security) and hosted on GitHub Pages. No backend server, no passwords.
